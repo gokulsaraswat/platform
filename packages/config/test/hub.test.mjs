@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseHubConfig, appIds, roles, ALL_APPS, accessRequestStatuses } from '../dist/index.js';
+import { parseHubConfig, appIds, appLiveUrls, roles, ALL_APPS, accessRequestStatuses } from '../dist/index.js';
 
 const tile = (over = {}) => ({ id: 'gspace', name: 'GSpace', href: '/gspace', mode: 'bundled', enabled: true, ...over });
 
@@ -28,4 +28,9 @@ test('rejects invalid configs', () => {
     { version: 1, apps: [tile(), tile()] },
   ];
   for (const config of bad) assert.throws(() => parseHubConfig(config), JSON.stringify(config));
+});
+
+test('canonical live URLs cover the five live apps, https only', () => {
+  assert.deepEqual(Object.keys(appLiveUrls).sort(), ['admin', 'gspace', 'hub', 'portfolio', 'studio']);
+  for (const url of Object.values(appLiveUrls)) assert.match(url, /^https:\/\//);
 });
