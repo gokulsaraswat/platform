@@ -41,3 +41,5 @@ Round 28: ui v2 dock/scroll-row responsive human-eye pass — landscape safe-are
 
 Round 29: mdx adds `mdxDocMode`/`mdxModeFileName` (explicit MD|MDX choice wins over content sniffing, InkForge toggle parity; rides unpublished 0.1.1); ui v2 adds `.gk-dock--hidden` (typing/scroll-down hide, reduced-motion hides instantly via visibility instead of staying over the keyboard) and `.gk-topbar-actions` one-line scroll row.
 Round 30: ui v2 topbar children shrink + actions flex, tabs scroll instead of crushing labels, field grid/input min-width, card footer wraps, table cells wrap long URLs, dialog/state padding on tiny phones, footer brand/columns shrink; mdx Spotify artist + embed/ URLs validate (InkForge music parity; rides unpublished 0.1.1).
+
+Round 31: config `isLiveAppId` rejects Object.prototype keys (`toString`/`constructor` blessed junk as live apps via `in`), adds `isAccessRequestStatus` guard; ui v2 exports `isBlankText`/`encodeId`/`tabDomId` aria helpers. (mdx rides unpublished 0.1.1: Tweet www./mobile. hosts validate — both renderers already accepted them, publish check broke parity.)

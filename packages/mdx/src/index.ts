@@ -293,7 +293,9 @@ export function validateMdxProps(name: string, props: Record<string, unknown>): 
   const url = parsed('url');
   if (name === 'Spotify' && str('url') && !(url?.hostname === 'open.spotify.com' && /^\/(intl-[a-z]{2}(-[a-z]{2})?\/)?(embed\/)?(track|album|playlist|episode|show|artist)\/[A-Za-z0-9]{1,64}\/?$/.test(url.pathname)))
     errors.push('<Spotify> prop "url" must be an open.spotify.com track/album/playlist/episode/show/artist URL');
-  if (name === 'Tweet' && str('url') && !(['x.com', 'twitter.com'].includes(url?.hostname ?? '') && /^\/[\w]{1,15}\/status\/\d{1,25}\/?$/.test(url?.pathname ?? '')))
+  // www./mobile. hosts: both renderers accept them (InkForge embedFor,
+  // portfolio TWITTER_HOSTS) — publish check rejecting them broke parity.
+  if (name === 'Tweet' && str('url') && !(['x.com', 'www.x.com', 'twitter.com', 'www.twitter.com', 'mobile.twitter.com'].includes(url?.hostname ?? '') && /^\/[\w]{1,15}\/status\/\d{1,25}\/?$/.test(url?.pathname ?? '')))
     errors.push('<Tweet> prop "url" must be an x.com status URL');
   if (name === 'CodePen' && str('url') && !(url?.hostname === 'codepen.io' && /^\/[\w-]{1,64}\/pen\/[\w-]{1,64}\/?$/.test(url.pathname)))
     errors.push('<CodePen> prop "url" must be a codepen.io pen URL');

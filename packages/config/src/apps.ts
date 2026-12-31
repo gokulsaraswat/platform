@@ -30,7 +30,9 @@ export const appDisplayNames: Readonly<Record<AppId, string>> = Object.freeze({
 export const isAppId = (value: unknown): value is AppId =>
   typeof value === 'string' && (appIds as readonly string[]).includes(value);
 export const isLiveAppId = (value: unknown): value is LiveAppId =>
-  typeof value === 'string' && value in appLiveUrls;
+  // Object.hasOwn, not `in`: 'toString'/'constructor' are inherited
+  // Object.prototype keys and blessed junk ids as live apps.
+  typeof value === 'string' && Object.hasOwn(appLiveUrls, value);
 
 export interface SiblingAppLink {
   id: LiveAppId;

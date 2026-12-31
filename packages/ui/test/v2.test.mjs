@@ -403,3 +403,11 @@ test('round 30: topbar/tabs/field/card/table responsive shrink+scroll', () => {
   const v1 = read('styles.css');
   assert.match(v1, /\.gk-footer__brand, \.gk-footer__column \{ min-inline-size: 0; \}/);
 });
+
+test('round 31: aria helpers exported from v2 entry', () => {
+  assert.equal(typeof v2.isBlankText, 'function');
+  assert.equal(v2.isBlankText('​'), true);
+  assert.equal(v2.isBlankText('x'), false);
+  assert.equal(v2.tabDomId('a', 'tab', 'b c'), v2.tabPanelProps('a', 'b c', 'b c')['aria-labelledby']);
+  assert.notEqual(v2.encodeId('x\uD800'), v2.encodeId('x\uFFFD'));
+});

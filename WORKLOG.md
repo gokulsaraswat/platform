@@ -105,3 +105,4 @@ Master status of all repos: platform/docs/WORKLOG.md. Update this file after eve
 
 - 2027-01-01 round 29: mdx mdxDocMode/mdxModeFileName + ui .gk-dock--hidden/.gk-topbar-actions.
 - 2027-01-01 round 30 five-app next pass: ui topbar children shrink, tabs scroll not crush, field grid minmax, card footer wraps, table cells wrap, tiny-phone dialog/state padding, footer shrink; mdx Spotify artist+embed validate. Build+lint clean, tests 175/175. Release publish still pending.
+- 2027-01-01 Round 31 (cross-app QA): config isLiveAppId prototype-key fix + isAccessRequestStatus; ui v2 aria helper exports; mdx Tweet www/mobile host parity (editor=platform=portfolio, 18-name registry + snippets identical editor/platform, portfolio renderer 18+3 legacy). Build+lint clean, tests 178/178 (config 39, auth 41, ui 63, mdx 35). Live roots/manifests 200 portfolio/mobilize/GSpace/InkForge; admin fetch 403 crawler (known). Vercel cap till 05:30 IST — no deploy attempted.

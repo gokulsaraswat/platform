@@ -354,3 +354,9 @@ test('round 30: Spotify artist + embed URLs validate (music parity)', () => {
   assert.deepEqual(validateMdxProps('Spotify', { url: 'https://open.spotify.com/intl-hi/artist/4uLU6hMCjMI75M1A2tKUQC' }), []);
   assert.match(validateMdxProps('Spotify', { url: 'https://open.spotify.com/user/4uLU6hMCjMI75M1A2tKUQC' })[0], /artist/);
 });
+
+test('round 31: Tweet www/mobile hosts validate (editor=portfolio parity)', () => {
+  for (const url of ['https://www.x.com/user/status/1234567890', 'https://www.twitter.com/user/status/1234567890', 'https://mobile.twitter.com/user/status/1234567890', 'https://x.com/i/status/1234567890'])
+    assert.deepEqual(validateMdxProps('Tweet', { url }), [], url);
+  assert.match(validateMdxProps('Tweet', { url: 'https://evil-x.com/user/status/123' })[0], /x\.com status/);
+});

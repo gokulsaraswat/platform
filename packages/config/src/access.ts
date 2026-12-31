@@ -4,6 +4,10 @@ export const accessRequestStatuses = Object.freeze(['pending', 'approved', 'deni
 
 export type AccessRequestStatus = (typeof accessRequestStatuses)[number];
 
+/** Guard for DB/jsonb status values (admin + auth row checks share it). */
+export const isAccessRequestStatus = (value: unknown): value is AccessRequestStatus =>
+  typeof value === 'string' && (accessRequestStatuses as readonly string[]).includes(value);
+
 /** One row of the Supabase `access_requests` table (returned by the `request_access` RPC). */
 export interface AccessRequest {
   id: string;

@@ -147,3 +147,12 @@ test('sibling app links: five live apps, current excluded, junk-safe', () => {
   fromAdmin[0].name = 'mutated';
   assert.notEqual(siblingAppLinks('admin')[0].name, 'mutated');
 });
+
+import { isAccessRequestStatus } from '../dist/index.js';
+test('round 31: isLiveAppId rejects prototype keys; status guard', () => {
+  for (const k of ['toString', 'constructor', '__proto__', 'hasOwnProperty']) assert.equal(isLiveAppId(k), false, k);
+  assert.equal(isLiveAppId('studio'), true);
+  assert.equal(isAccessRequestStatus('pending'), true);
+  assert.equal(isAccessRequestStatus('toString'), false);
+  assert.equal(isAccessRequestStatus(null), false);
+});
