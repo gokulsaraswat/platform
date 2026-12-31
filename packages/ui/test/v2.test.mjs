@@ -361,3 +361,15 @@ test('round 24: gk-dock + gk-scroll-row phone chrome', () => {
   assert.match(css, /prefers-reduced-motion: no-preference[\s\S]*?\.gk-dock/);
   assert.match(css, /@media print \{ \.gk-dock \{ display: none !important; \} \}/);
 });
+
+test('round 25: gk-dock--floating tablet pill + landscape compact', () => {
+  const css = read('v2/components.css');
+  assert.match(css, /\.gk-dock--floating \{[^}]*left: 50%; transform: translateX\(-50%\)/);
+  assert.match(css, /max-height: 500px/);
+  assert.match(css, /@media print \{ \.gk-dock--floating \{ display: none !important; \} \}/);
+});
+
+test('round 26: 12 gk-theme accent classes', () => {
+  const css = read('v2/components.css');
+  assert.equal((css.match(/\.gk-theme-(mint|ocean|violet|rose|amber|lime|teal|indigo|peach|sky|grape|mono) \{/g) || []).length, 12);
+});

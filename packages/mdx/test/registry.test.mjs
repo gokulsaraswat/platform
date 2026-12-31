@@ -311,3 +311,29 @@ test('mdxLinkInventory: dedupe/order, fences+frontmatter excluded, junk-safe', (
   assert.deepEqual(mdxLinkInventory(null), []);
   assert.deepEqual(mdxLinkInventory('no links'), []);
 });
+
+test('round 25: mdxBlocks Notion split/turn/move parity with InkForge v6.1', async () => {
+  const m = await import('../dist/index.js');
+  assert.equal(typeof m.mdxBlocks, 'function', 'build before test: npm run build');
+  const doc = '# Head\nPara\n\n<Callout type="tip">\n\nInner\n\n</Callout>\n\n| A | B |\n| --- | --- |\n| 1 | 2 |\n\n- [ ] one\n- [x] two';
+  assert.deepEqual(m.mdxBlocks(doc).map((b) => b.kind), ['heading', 'text', 'component', 'table', 'task']);
+  assert.equal(m.mdxTurnBlock('Hello world', 'heading'), '## Hello world');
+  assert.equal(m.mdxTurnBlock('- [x] Done', 'text'), 'Done');
+  assert.equal(m.mdxDuplicateBlock(m.mdxBlocks(doc), 0)[1].text, '# Head');
+  assert.equal(m.mdxInsertBlockAfter(m.mdxBlocks(doc), 0, '<Badge label="x" />')[1].kind, 'component');
+  assert.equal(m.mdxBlocksTruncated(doc), false);
+  assert.equal(m.mdxBlocksTruncated('x'.repeat(2000001)), true);
+  assert.deepEqual(m.mdxBlocks(null), []);
+});
+
+test('round 26: languages, 12 colour themes, blog frontmatter', async () => {
+  const m = await import('../dist/index.js');
+  assert.equal(m.mdxLanguages.length, 8);
+  assert.equal(m.mdxColourThemes.length, 12);
+  const b = m.mdxBlogFrontmatter({ title: 'Mera Post!', lang: 'hinglish', date: '2027-01-01', tags: 'java, spring' });
+  assert.equal(b.frontmatter.slug, 'mera-post');
+  assert.equal(b.frontmatter.lang, 'hinglish');
+  assert.equal(b.frontmatter.draft, true);
+  assert.match(b.markdown, /type: blog/);
+  assert.equal(m.mdxBlogFrontmatter({ lang: 'xx' }).frontmatter.lang, 'en');
+});

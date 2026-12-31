@@ -97,3 +97,5 @@ Master status of all repos: platform/docs/WORKLOG.md. Update this file after eve
 - 2026-12-31/2027-01-01 Round 22 (mdx inventory): `mdxComponentInventory` + `mdxUnusedComponentNames` parity with InkForge export sheet; docs/contracts/changeset updated.
 - 2027-01-01 round 23: mdx `mdxLinkInventory` + docs/changeset. Release publish still pending.
 - 2027-01-01 round 24: ui v2 `.gk-dock` + `.gk-scroll-row` phone chrome CSS + test. Release publish still pending.
+- 2027-01-01 round 25: mdx Notion block helpers (mdxBlocks/Kind/Join/Move/Duplicate/Insert/Turn/Truncated, InkForge v6.1 parity) + ui .gk-dock--floating tablet pill/landscape compact.
+- 2027-01-01 round 26: mdx mdxLanguages (8) + mdxColourThemes (12) + mdxBlogFrontmatter (InkForge→admin blog sync contract); ui .gk-theme-* 12 accent classes. Build+lint clean, tests 168/168. Release publish still pending.

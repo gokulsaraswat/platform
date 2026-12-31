@@ -23,7 +23,8 @@ duplicate props and legacy aliases rejected) / `mdxToPlainText`
 `mdxComponentInventory`/`mdxUnusedComponentNames` (allowlisted usage counts in registry order + unused names for palette suggestions),
 `mdxLinkInventory` (links+images outside fences/frontmatter, deduped, document order — InkForge parity),
 `mdxReadingStats` (words/characters/reading minutes/components/headings
-for editor and blog headers), and the
+for editor and blog headers), `mdxBlocks`/`mdxTurnBlock`/`mdxMoveBlock`
+(Notion block split/turn/reorder, InkForge parity), and the
 `MdxComponentSpec` / `MdxPropSpec` / `MdxComponentUsage` /
 `MdxLegacyAlias` types. Chain state and consumer bump commands:
 `docs/CONSUMER-BUMPS.md` in the platform repo.

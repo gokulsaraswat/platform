@@ -665,3 +665,138 @@ export function mdxLinkInventory(source: unknown): MdxLinkEntry[] {
   }
   return out;
 }
+
+export type MdxBlockKind = 'frontmatter' | 'heading' | 'code' | 'component' | 'task' | 'list' | 'quote' | 'table' | 'media' | 'divider' | 'text';
+export interface MdxBlock { kind: MdxBlockKind; text: string; }
+
+/** Notion-style block split shared with InkForge v6.1: frontmatter,
+ * fenced code, multi-line MDX components, tables, lists/tasks and
+ * quotes stay single blocks; headings are their own block. Junk -> [].
+ * Capped at 5000 blocks / 2M chars — mdxBlocksTruncated lets editors
+ * refuse Apply instead of silently dropping a huge document's tail. */
+export function mdxBlockKind(text: unknown): MdxBlockKind {
+  const t = typeof text === 'string' ? text : '';
+  if (/^#{1,6}[ \t]/.test(t)) return 'heading';
+  if (/^[ \t]*(`{3,}|~{3,})/.test(t)) return 'code';
+  if (/^<[A-Z][A-Za-z0-9]*/.test(t)) return 'component';
+  if (/^[ \t]*[-*+] \[[ xX]\]/.test(t)) return 'task';
+  if (/^[ \t]*[-*+] /.test(t) || /^[ \t]*\d+[.)] /.test(t)) return 'list';
+  if (/^>/.test(t)) return 'quote';
+  if (/^\|/.test(t) && /\n[ \t]*\|?[ \t:|-]+\|/.test(t)) return 'table';
+  if (/^!\[|^<img/i.test(t)) return 'media';
+  if (/^(?:-{3,}|\*{3,}|_{3,})[ \t]*$/.test(t.trim())) return 'divider';
+  return 'text';
+}
+const MDX_BLOCK_LIMIT = 5000;
+export function mdxBlocks(source: unknown): MdxBlock[] {
+  if (typeof source !== 'string') return [];
+  const text = source.replace(/\r\n?/g, '\n').slice(0, 2_000_000);
+  const out: MdxBlock[] = [];
+  let rest = text;
+  const fm = text.match(/^---\n[\s\S]*?\n---\n?/);
+  if (fm) { out.push({ kind: 'frontmatter', text: fm[0].replace(/\n$/, '') }); rest = text.slice(fm[0].length); }
+  let cur: string[] = [], fence: string | null = null, jsxDepth = 0;
+  const flush = () => { const t = cur.join('\n').trim(); if (t) out.push({ kind: mdxBlockKind(t), text: t }); cur = []; };
+  const jsxDelta = (line: string): number => {
+    let delta = 0;
+    const re = /<(\/?)([A-Z][A-Za-z0-9]*)((?:[^>"']|"[^"]*"|'[^']*')*?)(\/?)>/g;
+    let m: RegExpExecArray | null;
+    while ((m = re.exec(line))) { if (m[1]) delta--; else if (!m[4]) delta++; }
+    return delta;
+  };
+  for (const line of rest.split('\n')) {
+    const f = line.match(/^[ \t]*(`{3,}|~{3,})/);
+    if (fence) { cur.push(line); if (f && f[1][0] === fence) { fence = null; flush(); } continue; }
+    if (jsxDepth > 0) { cur.push(line); jsxDepth = Math.max(0, jsxDepth + jsxDelta(line)); if (jsxDepth === 0) flush(); continue; }
+    if (f) { flush(); fence = f[1][0]; cur.push(line); continue; }
+    if (!line.trim()) { flush(); continue; }
+    if (/^#{1,6}[ \t]/.test(line) && cur.length) flush();
+    cur.push(line);
+    jsxDepth = Math.max(0, jsxDelta(line));
+    if (jsxDepth === 0 && /^<[A-Z][A-Za-z0-9]*/.test(line.trim()) && /<\/[A-Z][A-Za-z0-9]*>[ \t]*$|\/>[ \t]*$/.test(line.trim())) flush();
+    else if (/^#{1,6}[ \t]/.test(line)) flush();
+  }
+  flush();
+  return out.slice(0, MDX_BLOCK_LIMIT);
+}
+export function mdxBlocksTruncated(source: unknown): boolean {
+  if (typeof source !== 'string') return false;
+  if (source.length > 2_000_000) return true;
+  const blocks = mdxBlocks(source);
+  return blocks.length >= MDX_BLOCK_LIMIT && mdxJoinBlocks(blocks).trim() !== source.replace(/\r\n?/g, '\n').trim();
+}
+export function mdxJoinBlocks(blocks: readonly MdxBlock[] | unknown): string {
+  if (!Array.isArray(blocks)) return '\n';
+  return blocks.map((b) => (b && typeof (b as MdxBlock).text === 'string' ? (b as MdxBlock).text.trim() : ''))
+    .filter(Boolean).join('\n\n') + '\n';
+}
+export function mdxMoveBlock(blocks: readonly MdxBlock[], from: number, to: number): MdxBlock[] {
+  const rows = Array.isArray(blocks) ? blocks.slice() : [];
+  if (from < 0 || from >= rows.length || to < 0 || to >= rows.length || from === to) return rows;
+  const [item] = rows.splice(from, 1);
+  rows.splice(to, 0, item);
+  return rows;
+}
+export function mdxDuplicateBlock(blocks: readonly MdxBlock[], index: number): MdxBlock[] {
+  const rows = Array.isArray(blocks) ? blocks.slice() : [];
+  if (index < 0 || index >= rows.length) return rows;
+  rows.splice(index + 1, 0, { ...rows[index] });
+  return rows;
+}
+export function mdxInsertBlockAfter(blocks: readonly MdxBlock[], index: number, text?: string): MdxBlock[] {
+  const rows = Array.isArray(blocks) ? blocks.slice() : [];
+  const at = Math.max(-1, Math.min(index, rows.length - 1));
+  const value = typeof text === 'string' && text.trim() ? text.trim() : 'New block';
+  rows.splice(at + 1, 0, { kind: mdxBlockKind(value), text: value });
+  return rows;
+}
+/** Notion "turn into": rewrap the block's own words, never drop content. */
+export function mdxTurnBlock(text: unknown, kind: MdxBlockKind): string {
+  const raw = typeof text === 'string' ? text.trim() : '';
+  if (!raw) return raw;
+  const bare = raw.split('\n').map((l) => l.replace(/^#{1,6}[ \t]+/, '').replace(/^>[ \t]?/, '')
+    .replace(/^[ \t]*[-*+] \[[ xX]\][ \t]+/, '').replace(/^[ \t]*[-*+][ \t]+/, '')
+    .replace(/^[ \t]*\d+[.)][ \t]+/, ''));
+  if (kind === 'text') return bare.join('\n');
+  if (kind === 'heading') return '## ' + bare.join(' ').replace(/\s+/g, ' ').trim();
+  if (kind === 'quote') return bare.map((l) => '> ' + l).join('\n');
+  if (kind === 'task') return bare.filter((l) => l.trim()).map((l) => '- [ ] ' + l.trim()).join('\n');
+  if (kind === 'list') return bare.filter((l) => l.trim()).map((l) => '- ' + l.trim()).join('\n');
+  if (kind === 'code') {
+    if (/^[ \t]*(`{3,}|~{3,})/.test(raw)) return raw;
+    let ticks = '```'; while (raw.includes(ticks)) ticks += '`';
+    return ticks + '\n' + raw + '\n' + ticks;
+  }
+  return raw;
+}
+
+/** Ft blog/language/colour contract shared by InkForge, GSpace and
+ * portfolio admin sync. Languages are authoring codes (hinglish is a
+ * writing style, mapped to hi for html lang); colour themes are
+ * accent-only ids every app cycles identically. */
+export const mdxLanguages = Object.freeze([
+  { code: 'en', label: 'English' }, { code: 'hi', label: 'हिन्दी' },
+  { code: 'hinglish', label: 'Hinglish' }, { code: 'es', label: 'Español' },
+  { code: 'fr', label: 'Français' }, { code: 'de', label: 'Deutsch' },
+  { code: 'ja', label: '日本語' }, { code: 'ar', label: 'العربية' },
+].map((l) => Object.freeze(l)));
+export const mdxColourThemes = Object.freeze([
+  ['mint', '#34d399'], ['ocean', '#38bdf8'], ['violet', '#a78bfa'], ['rose', '#fb7185'],
+  ['amber', '#fbbf24'], ['lime', '#a3e635'], ['teal', '#2dd4bf'], ['indigo', '#818cf8'],
+  ['peach', '#fdba74'], ['sky', '#7dd3fc'], ['grape', '#e879f9'], ['mono', '#e5e7eb'],
+].map(([id, accent]) => Object.freeze({ id, accent })));
+export interface MdxBlogInput { title?: unknown; lang?: unknown; date?: unknown; tags?: unknown; draft?: unknown; slug?: unknown; }
+export function mdxBlogFrontmatter(input: MdxBlogInput = {}): { frontmatter: Record<string, unknown>; markdown: string } {
+  const title = (typeof input.title === 'string' ? input.title : 'Untitled post')
+    .replace(/[\r\n"]/g, ' ').trim().slice(0, 300) || 'Untitled post';
+  const lang = mdxLanguages.some((l) => l.code === input.lang) ? input.lang as string : 'en';
+  const date = typeof input.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(input.date)
+    ? input.date : new Date().toISOString().slice(0, 10);
+  const tags = (Array.isArray(input.tags) ? input.tags : typeof input.tags === 'string' ? input.tags.split(',') : [])
+    .map((t) => String(t).trim().slice(0, 64)).filter(Boolean).slice(0, 20);
+  const slugBase = typeof input.slug === 'string' && input.slug ? input.slug : title;
+  const slug = slugBase.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '').slice(0, 120) || 'untitled-post';
+  const frontmatter = { title, slug, type: 'blog', lang, date, tags, draft: input.draft !== false };
+  const markdown = `---\ntitle: "${title}"\nslug: ${slug}\ntype: blog\nlang: ${lang}\ndate: ${date}\ntags: [${tags.map((t) => `"${t.replace(/"/g, '')}"`).join(', ')}]\ndraft: ${frontmatter.draft}\n---\n\n# ${title}\n\nWrite your post here…\n`;
+  return { frontmatter, markdown };
+}

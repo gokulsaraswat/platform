@@ -537,3 +537,31 @@
 @media (forced-colors: active) { .gk-dock { background: Canvas; border-top: 1px solid CanvasText; }
   .gk-dock > [aria-current='page'] { outline: 2px solid Highlight; } }
 @media print { .gk-dock { display: none !important; } }
+
+/* Round 25: floating dock (tablet pill / laptop corner) + landscape
+   compact + tiny-phone flex, GSpace vNext25 parity. */
+.gk-dock--floating { inset-inline: auto; left: 50%; transform: translateX(-50%);
+  bottom: max(var(--gk-space-2), env(safe-area-inset-bottom));
+  border-radius: 999px; border: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+  box-shadow: 0 18px 44px -18px rgb(0 0 0 / 45%); }
+.gk-dock > * { flex: 1 1 0; min-inline-size: 0; }
+.gk-dock--floating > * { flex: 0 0 auto; min-inline-size: var(--gk-touch-min); border-radius: 999px; }
+@media (max-height: 500px) {
+  .gk-dock > * { min-block-size: 2.75rem; font-size: 0; }
+}
+@media (forced-colors: active) { .gk-dock--floating { border-color: CanvasText; box-shadow: none; } }
+@media print { .gk-dock--floating { display: none !important; } }
+
+/* Round 26: 12 colour themes (accent-only), InkForge/GSpace parity. */
+.gk-theme-mint { --gk-color-accent: #34d399; }
+.gk-theme-ocean { --gk-color-accent: #38bdf8; }
+.gk-theme-violet { --gk-color-accent: #a78bfa; }
+.gk-theme-rose { --gk-color-accent: #fb7185; }
+.gk-theme-amber { --gk-color-accent: #fbbf24; }
+.gk-theme-lime { --gk-color-accent: #a3e635; }
+.gk-theme-teal { --gk-color-accent: #2dd4bf; }
+.gk-theme-indigo { --gk-color-accent: #818cf8; }
+.gk-theme-peach { --gk-color-accent: #fdba74; }
+.gk-theme-sky { --gk-color-accent: #7dd3fc; }
+.gk-theme-grape { --gk-color-accent: #e879f9; }
+.gk-theme-mono { --gk-color-accent: #e5e7eb; }
