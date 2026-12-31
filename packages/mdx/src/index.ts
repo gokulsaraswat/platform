@@ -595,6 +595,26 @@ export function mdxReadingStats(source: unknown): MdxReadingStats {
     components: extractMdxComponents(source).length, headings };
 }
 
+export interface MdxComponentInventoryEntry { name: string; count: number; }
+
+/** Component inventory for editor/export sheets: allowlisted usages only
+ * (nested included, fenced/inline-code examples excluded), in registry
+ * order so InkForge, platform and portfolio report identical lists.
+ * Unknown/legacy names are omitted — validateMdxDocument flags those. */
+export function mdxComponentInventory(source: unknown): MdxComponentInventoryEntry[] {
+  const counts = new Map<string, number>();
+  for (const usage of extractMdxComponents(source))
+    if (byName.has(usage.name)) counts.set(usage.name, (counts.get(usage.name) ?? 0) + 1);
+  return mdxComponents.filter((c) => counts.has(c.name))
+    .map((c) => ({ name: c.name, count: counts.get(c.name) as number }));
+}
+
+/** Registry names not used yet — palette "try next" suggestions. */
+export function mdxUnusedComponentNames(source: unknown): string[] {
+  const used = new Set(mdxComponentInventory(source).map((e) => e.name));
+  return mdxComponentNames.filter((name) => !used.has(name));
+}
+
 export interface MdxOutlineEntry { level: number; text: string; slug: string; }
 
 /** Heading outline for TOCs/editor sidebars: ATX headings outside fenced

@@ -244,7 +244,7 @@ test('palette search/order helpers (editor=platform=portfolio parity)', () => {
   assert.equal(orderMdxComponents().length, 18);
 });
 
-import { extractMdxComponents, validateMdxDocument, mdxToPlainText, mdxReadingStats, mdxOutline } from '../dist/index.js';
+import { extractMdxComponents, validateMdxDocument, mdxToPlainText, mdxReadingStats, mdxOutline, mdxComponentInventory, mdxUnusedComponentNames } from '../dist/index.js';
 
 test('document helpers: extract, validate, plain text (publish + chatbot chain)', () => {
   const doc = '# Hi\n\n<Callout type="tip" title="Tip">\nRead **this**.\n</Callout>\n\n<Quiz question="Pick?" options="a|b" answer="b" />\n\n```mdx\n<Evil />\n```\nInline `<Badge label="x" />` example.\n';
@@ -287,4 +287,16 @@ test('mdxOutline: levels/slugs/dedupe, fences+frontmatter excluded, junk-safe', 
   ]);
   assert.deepEqual(mdxOutline(null), []);
   assert.deepEqual(mdxOutline('no headings'), []);
+});
+
+test('mdxComponentInventory: registry order, nested counted, code/unknown excluded', () => {
+  const doc = '<Quiz question="q?" options="a|b" answer="a" />\n<Accordion title="t"><Callout>hi</Callout></Accordion>\n<Callout>again</Callout>\n```\n<Chart data="A:1" />\n```\n<Evil /> <Video url="https://youtu.be/x" />';
+  assert.deepEqual(mdxComponentInventory(doc), [
+    { name: 'Callout', count: 2 }, { name: 'Quiz', count: 1 }, { name: 'Accordion', count: 1 },
+  ]);
+  assert.deepEqual(mdxComponentInventory(null), []);
+  const unused = mdxUnusedComponentNames(doc);
+  assert.equal(unused.length, 15);
+  assert.ok(unused.includes('Tabs') && !unused.includes('Callout'));
+  assert.equal(mdxUnusedComponentNames('').length, 18);
 });
