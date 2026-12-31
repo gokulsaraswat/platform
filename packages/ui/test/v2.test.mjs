@@ -411,3 +411,8 @@ test('round 31: aria helpers exported from v2 entry', () => {
   assert.equal(v2.tabDomId('a', 'tab', 'b c'), v2.tabPanelProps('a', 'b c', 'b c')['aria-labelledby']);
   assert.notEqual(v2.encodeId('x\uD800'), v2.encodeId('x\uFFFD'));
 });
+test('round 32: colour themes carry dark on-accent + darker hover', () => {
+  const css = readFileSync(new URL('../src/v2/components.css', import.meta.url), 'utf8');
+  assert.equal((css.match(/--gk-color-on-accent: #111827/g) || []).length, 12);
+  assert.equal((css.match(/--gk-color-accent-hover: color-mix/g) || []).length, 12);
+});

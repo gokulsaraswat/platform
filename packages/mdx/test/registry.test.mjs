@@ -360,3 +360,21 @@ test('round 31: Tweet www/mobile hosts validate (editor=portfolio parity)', () =
     assert.deepEqual(validateMdxProps('Tweet', { url }), [], url);
   assert.match(validateMdxProps('Tweet', { url: 'https://evil-x.com/user/status/123' })[0], /x\.com status/);
 });
+test('round 32: language htmlLang/dir, blog junk/date/YAML, filename path strip', async () => {
+  const m = await import('../dist/index.js');
+  assert.equal(m.getMdxLanguage('hinglish').htmlLang, 'hi');
+  assert.equal(m.getMdxLanguage('ar').dir, 'rtl');
+  assert.equal(m.getMdxLanguage('xx').code, 'en');
+  assert.equal(m.getMdxLanguage(null).code, 'en');
+  assert.equal(m.mdxBlogFrontmatter(null).frontmatter.title, 'Untitled post');
+  assert.equal(m.mdxBlogFrontmatter('junk').frontmatter.draft, true);
+  assert.notEqual(m.mdxBlogFrontmatter({ date: '2026-02-30' }).frontmatter.date, '2026-02-30');
+  assert.equal(m.mdxBlogFrontmatter({ date: '2028-02-29' }).frontmatter.date, '2028-02-29');
+  const b = m.mdxBlogFrontmatter({ title: 'A\\', tags: ['Java', 'java', 'a"b', 'x\\'] });
+  assert.deepEqual(b.frontmatter.tags, ['Java', 'a b', 'x']);
+  assert.doesNotMatch(b.markdown, /\\\\"/);
+  assert.equal(m.mdxModeFileName('dir/sub/my post.md', 'mdx'), 'my post.mdx');
+  assert.equal(m.mdxModeFileName('..\\evil.mdx', 'md'), 'evil.md');
+  assert.equal(m.mdxModeFileName('...md', 'mdx'), 'untitled.mdx');
+  assert.equal(m.mdxModeFileName(null, 'md'), 'untitled.md');
+});

@@ -552,19 +552,21 @@
 @media (forced-colors: active) { .gk-dock--floating { border-color: CanvasText; box-shadow: none; } }
 @media print { .gk-dock--floating { display: none !important; } }
 
-/* Round 26: 12 colour themes (accent-only), InkForge/GSpace parity. */
-.gk-theme-mint { --gk-color-accent: #34d399; }
-.gk-theme-ocean { --gk-color-accent: #38bdf8; }
-.gk-theme-violet { --gk-color-accent: #a78bfa; }
-.gk-theme-rose { --gk-color-accent: #fb7185; }
-.gk-theme-amber { --gk-color-accent: #fbbf24; }
-.gk-theme-lime { --gk-color-accent: #a3e635; }
-.gk-theme-teal { --gk-color-accent: #2dd4bf; }
-.gk-theme-indigo { --gk-color-accent: #818cf8; }
-.gk-theme-peach { --gk-color-accent: #fdba74; }
-.gk-theme-sky { --gk-color-accent: #7dd3fc; }
-.gk-theme-grape { --gk-color-accent: #e879f9; }
-.gk-theme-mono { --gk-color-accent: #e5e7eb; }
+/* Round 26: 12 colour themes (accent-only), InkForge/GSpace parity.
+   Round 32: pastel accents need dark on-accent text (white on amber/
+   lime/peach failed contrast on filled buttons) + a darker hover. */
+.gk-theme-mint { --gk-color-accent: #34d399; --gk-color-accent-hover: color-mix(in srgb, #34d399 82%, black); --gk-color-on-accent: #111827; }
+.gk-theme-ocean { --gk-color-accent: #38bdf8; --gk-color-accent-hover: color-mix(in srgb, #38bdf8 82%, black); --gk-color-on-accent: #111827; }
+.gk-theme-violet { --gk-color-accent: #a78bfa; --gk-color-accent-hover: color-mix(in srgb, #a78bfa 82%, black); --gk-color-on-accent: #111827; }
+.gk-theme-rose { --gk-color-accent: #fb7185; --gk-color-accent-hover: color-mix(in srgb, #fb7185 82%, black); --gk-color-on-accent: #111827; }
+.gk-theme-amber { --gk-color-accent: #fbbf24; --gk-color-accent-hover: color-mix(in srgb, #fbbf24 82%, black); --gk-color-on-accent: #111827; }
+.gk-theme-lime { --gk-color-accent: #a3e635; --gk-color-accent-hover: color-mix(in srgb, #a3e635 82%, black); --gk-color-on-accent: #111827; }
+.gk-theme-teal { --gk-color-accent: #2dd4bf; --gk-color-accent-hover: color-mix(in srgb, #2dd4bf 82%, black); --gk-color-on-accent: #111827; }
+.gk-theme-indigo { --gk-color-accent: #818cf8; --gk-color-accent-hover: color-mix(in srgb, #818cf8 82%, black); --gk-color-on-accent: #111827; }
+.gk-theme-peach { --gk-color-accent: #fdba74; --gk-color-accent-hover: color-mix(in srgb, #fdba74 82%, black); --gk-color-on-accent: #111827; }
+.gk-theme-sky { --gk-color-accent: #7dd3fc; --gk-color-accent-hover: color-mix(in srgb, #7dd3fc 82%, black); --gk-color-on-accent: #111827; }
+.gk-theme-grape { --gk-color-accent: #e879f9; --gk-color-accent-hover: color-mix(in srgb, #e879f9 82%, black); --gk-color-on-accent: #111827; }
+.gk-theme-mono { --gk-color-accent: #e5e7eb; --gk-color-accent-hover: color-mix(in srgb, #e5e7eb 82%, black); --gk-color-on-accent: #111827; }
 
 /* Round 27: font/cursor/transition utilities, speed balanced. */
 .gk-font-sans { font-family: var(--gk-font-sans); }

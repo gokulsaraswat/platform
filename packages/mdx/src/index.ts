@@ -777,11 +777,20 @@ export function mdxTurnBlock(text: unknown, kind: MdxBlockKind): string {
  * writing style, mapped to hi for html lang); colour themes are
  * accent-only ids every app cycles identically. */
 export const mdxLanguages = Object.freeze([
-  { code: 'en', label: 'English' }, { code: 'hi', label: 'हिन्दी' },
-  { code: 'hinglish', label: 'Hinglish' }, { code: 'es', label: 'Español' },
-  { code: 'fr', label: 'Français' }, { code: 'de', label: 'Deutsch' },
-  { code: 'ja', label: '日本語' }, { code: 'ar', label: 'العربية' },
+  { code: 'en', label: 'English', htmlLang: 'en', dir: 'ltr' },
+  { code: 'hi', label: 'हिन्दी', htmlLang: 'hi', dir: 'ltr' },
+  { code: 'hinglish', label: 'Hinglish', htmlLang: 'hi', dir: 'ltr' },
+  { code: 'es', label: 'Español', htmlLang: 'es', dir: 'ltr' },
+  { code: 'fr', label: 'Français', htmlLang: 'fr', dir: 'ltr' },
+  { code: 'de', label: 'Deutsch', htmlLang: 'de', dir: 'ltr' },
+  { code: 'ja', label: '日本語', htmlLang: 'ja', dir: 'ltr' },
+  { code: 'ar', label: 'العربية', htmlLang: 'ar', dir: 'rtl' },
 ].map((l) => Object.freeze(l)));
+/** Round 32: one language lookup for every app — `htmlLang`/`dir` ride
+ * the entry so InkForge/GSpace/portfolio stop re-deriving hinglish->hi
+ * and ar->rtl locally (and drifting). Unknown code -> English entry. */
+export const getMdxLanguage = (code: unknown) =>
+  mdxLanguages.find((l) => l.code === code) ?? mdxLanguages[0];
 export const mdxColourThemes = Object.freeze([
   ['mint', '#34d399'], ['ocean', '#38bdf8'], ['violet', '#a78bfa'], ['rose', '#fb7185'],
   ['amber', '#fbbf24'], ['lime', '#a3e635'], ['teal', '#2dd4bf'], ['indigo', '#818cf8'],
@@ -789,17 +798,35 @@ export const mdxColourThemes = Object.freeze([
 ].map(([id, accent]) => Object.freeze({ id, accent })));
 export interface MdxBlogInput { title?: unknown; lang?: unknown; date?: unknown; tags?: unknown; draft?: unknown; slug?: unknown; }
 export function mdxBlogFrontmatter(input: MdxBlogInput = {}): { frontmatter: Record<string, unknown>; markdown: string } {
-  const title = (typeof input.title === 'string' ? input.title : 'Untitled post')
-    .replace(/[\r\n"]/g, ' ').trim().slice(0, 300) || 'Untitled post';
-  const lang = mdxLanguages.some((l) => l.code === input.lang) ? input.lang as string : 'en';
-  const date = typeof input.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(input.date)
-    ? input.date : new Date().toISOString().slice(0, 10);
-  const tags = (Array.isArray(input.tags) ? input.tags : typeof input.tags === 'string' ? input.tags.split(',') : [])
-    .map((t) => String(t).trim().slice(0, 64)).filter(Boolean).slice(0, 20);
-  const slugBase = typeof input.slug === 'string' && input.slug ? input.slug : title;
-  const slug = slugBase.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '').slice(0, 120) || 'untitled-post';
-  const frontmatter = { title, slug, type: 'blog', lang, date, tags, draft: input.draft !== false };
-  const markdown = `---\ntitle: "${title}"\nslug: ${slug}\ntype: blog\nlang: ${lang}\ndate: ${date}\ntags: [${tags.map((t) => `"${t.replace(/"/g, '')}"`).join(', ')}]\ndraft: ${frontmatter.draft}\n---\n\n# ${title}\n\nWrite your post here…\n`;
+  // Junk-safe like every other helper: null/array/primitive input from a
+  // sync payload must yield a draft, never throw (round 32).
+  const src: MdxBlogInput = input && typeof input === 'object' && !Array.isArray(input) ? input : {};
+  // Control/bidi/backslash stripped: a trailing backslash escaped the
+  // closing YAML quote, bidi overrides spoof the stored title.
+  const clean = (v: string): string =>
+    // eslint-disable-next-line no-control-regex
+    v.replace(/[\u0000-\u001f\u007f\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069\\"]/g, ' ').replace(/\s+/g, ' ').trim();
+  const title = clean(typeof src.title === 'string' ? src.title : '').slice(0, 300).trim() || 'Untitled post';
+  const lang = getMdxLanguage(src.lang).code;
+  // Real calendar dates only: 2026-02-30 passed the shape check and
+  // Date.parse rolls it to Mar 2 downstream (same rule as auth stamps).
+  const dateOk = (v: unknown): v is string => {
+    if (typeof v !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return false;
+    const [y, mo, d] = v.split('-').map(Number);
+    const dt = new Date(Date.UTC(y, mo - 1, d));
+    return dt.getUTCFullYear() === y && dt.getUTCMonth() === mo - 1 && dt.getUTCDate() === d;
+  };
+  const date = dateOk(src.date) ? src.date : new Date().toISOString().slice(0, 10);
+  const seenTags = new Set<string>();
+  const tags = (Array.isArray(src.tags) ? src.tags : typeof src.tags === 'string' ? src.tags.split(',') : [])
+    .map((t) => clean(String(t)).slice(0, 64).trim())
+    .filter((t) => t && !seenTags.has(t.toLowerCase()) && (seenTags.add(t.toLowerCase()), true))
+    .slice(0, 20);
+  const slugBase = typeof src.slug === 'string' && src.slug ? src.slug : title;
+  const slug = slugBase.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '')
+    .slice(0, 120).replace(/-+$/, '') || 'untitled-post';
+  const frontmatter = { title, slug, type: 'blog', lang, date, tags, draft: src.draft !== false };
+  const markdown = `---\ntitle: "${title}"\nslug: ${slug}\ntype: blog\nlang: ${lang}\ndate: ${date}\ntags: [${tags.map((t) => `"${t}"`).join(', ')}]\ndraft: ${frontmatter.draft}\n---\n\n# ${title}\n\nWrite your post here…\n`;
   return { frontmatter, markdown };
 }
 
@@ -815,7 +842,12 @@ export function mdxDocMode(fileName: unknown, source?: unknown, override?: unkno
   return mdxComponentInventory(typeof source === 'string' ? source : '').length ? 'mdx' : 'md';
 }
 export function mdxModeFileName(fileName: unknown, mode: unknown): string {
-  const name = String(fileName || 'untitled.md').slice(0, 255);
-  const base = name.replace(/\.(md|mdx|markdown|txt)$/i, '') || 'untitled';
+  // Filename only, never a path: separators/control chars from a synced
+  // name must not smuggle directories into a download/save name, and a
+  // dot/space-only base (Windows-illegal trailing dots) -> untitled.
+  const raw = typeof fileName === 'string' ? fileName : '';
+  // eslint-disable-next-line no-control-regex
+  const name = (raw.split(/[\\/]/).pop() ?? '').replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 255);
+  const base = name.replace(/\.(md|mdx|markdown|txt)$/i, '').replace(/[.\s]+$/, '').trim() || 'untitled';
   return base + (mode === 'mdx' ? '.mdx' : '.md');
 }
