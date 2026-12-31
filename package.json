@@ -5,7 +5,8 @@
   "workspaces": [
     "packages/config",
     "packages/auth",
-    "packages/ui"
+    "packages/ui",
+    "packages/mdx"
   ],
   "scripts": {
     "build": "npm run build --workspaces --if-present",

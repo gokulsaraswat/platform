@@ -6,7 +6,7 @@ What platform exposes and what other repos expect. Update when an interface chan
 | Package | Version | Status | Exposes |
 |---|---|---|---|
 | `@gokulsaraswat/ui` | 0.2.0 | published by Release workflow | `.` (React), `./tokens.css`, `./tailwind.css`, `./styles.css`; since 0.2.0 `./v2`, `./v2/tokens.css`, `./v2/components.css`, `./v2/tailwind.css` (see below) |
-| `@gokulsaraswat/mdx` | - | planned | MDX component registry |
+| `@gokulsaraswat/mdx` | 0.1.0 (changeset pending release) | Release workflow | Allowlisted MDX registry: 17 components, prop specs, snippets, embed mapping, chatbot hints, `validateMdxProps`. InkForge mirrors it in `js/inkforge.js` |
 | `@gokulsaraswat/auth` | 0.2.0 | published by Release workflow | roles (`hasRole`, `isSuperAdmin`, `getUserRoles`); since 0.2.0 sign-in, identity linking and access requests (see below) |
 | `@gokulsaraswat/config` | 0.2.0 | published by Release workflow | app ids, roles, `UserRole`, hub `config.json` schema; since 0.2.0 app id `converter`, `AccessRequest` |
 

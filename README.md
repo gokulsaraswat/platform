@@ -10,7 +10,7 @@ Live status: [WORKLOG.md](WORKLOG.md). All repos: [docs/WORKLOG.md](docs/WORKLOG
 ## Layout
 - `packages/config`: `@gokulsaraswat/config` (app ids, roles, hub `config.json` schema, portfolio data schemas).
 - `packages/auth`: `@gokulsaraswat/auth` (role helpers over Supabase `user_roles`).
-- `packages/ui`: `@gokulsaraswat/ui` (`tokens.css`, `tailwind.css`, `styles.css`, `Footer`, `LegalPage`; v2 design system at `./v2`). Planned: `mdx`. API: [docs/CONTRACTS.md](docs/CONTRACTS.md).
+- `packages/ui`: `@gokulsaraswat/ui` (`tokens.css`, `tailwind.css`, `styles.css`, `Footer`, `LegalPage`; v2 design system at `./v2`). `packages/mdx`: `@gokulsaraswat/mdx` allowlisted MDX component registry. API: [docs/CONTRACTS.md](docs/CONTRACTS.md).
 - `docs/`: master docs: [WORKLOG](docs/WORKLOG.md), [CONTRACTS](docs/CONTRACTS.md), [ARCHITECTURE](docs/ARCHITECTURE.md), [REPO-KIT](docs/REPO-KIT.md), [PROMPTS](docs/PROMPTS.md).
 - `.changeset/`: versioning (Changesets).
 
