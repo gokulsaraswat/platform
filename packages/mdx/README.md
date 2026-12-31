@@ -19,6 +19,7 @@ insert surface), `extractMdxComponents` / `validateMdxDocument`
 (whole-document publish check; code-fence examples ignored, expression/
 duplicate props and legacy aliases rejected) / `mdxToPlainText`
 (chatbot/RAG text; ids, URLs and Quiz answers dropped),
+`mdxOutline` (heading level/text/slug list for TOCs, deduped slugs),
 `mdxReadingStats` (words/characters/reading minutes/components/headings
 for editor and blog headers), and the
 `MdxComponentSpec` / `MdxPropSpec` / `MdxComponentUsage` /

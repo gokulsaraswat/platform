@@ -594,3 +594,29 @@ export function mdxReadingStats(source: unknown): MdxReadingStats {
   return { words, characters: plain.length, readingMinutes: words ? Math.max(1, Math.ceil(words / 200)) : 0,
     components: extractMdxComponents(source).length, headings };
 }
+
+export interface MdxOutlineEntry { level: number; text: string; slug: string; }
+
+/** Heading outline for TOCs/editor sidebars: ATX headings outside fenced
+ * code and frontmatter, text cleaned of inline markers, slug deduped
+ * GitHub-style (`intro`, `intro-1`). Junk input -> []. Capped at 200. */
+export function mdxOutline(source: unknown): MdxOutlineEntry[] {
+  if (typeof source !== 'string') return [];
+  const body = source.slice(0, 500_000).replace(/^---\n[\s\S]*?\n---\n?/, '');
+  const prose = body.replace(/^[ \t]*(`{3,}|~{3,})[^\n]*\n[\s\S]*?^[ \t]*\1[ \t]*$/gm, '');
+  const seen = new Map<string, number>();
+  const out: MdxOutlineEntry[] = [];
+  for (const line of prose.split('\n')) {
+    const m = line.match(/^\s{0,3}(#{1,6})\s+(.+?)\s*#*\s*$/);
+    if (!m) continue;
+    const text = m[2].replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+      .replace(/(\*\*|__|~~|`)/g, '').replace(/\s+/g, ' ').trim().slice(0, 160);
+    if (!text) continue;
+    const base = text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '') || 'section';
+    const n = seen.get(base) ?? 0;
+    seen.set(base, n + 1);
+    out.push({ level: m[1].length, text, slug: n ? `${base}-${n}` : base });
+    if (out.length >= 200) break;
+  }
+  return out;
+}

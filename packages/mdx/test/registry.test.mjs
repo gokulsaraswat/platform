@@ -244,7 +244,7 @@ test('palette search/order helpers (editor=platform=portfolio parity)', () => {
   assert.equal(orderMdxComponents().length, 18);
 });
 
-import { extractMdxComponents, validateMdxDocument, mdxToPlainText, mdxReadingStats } from '../dist/index.js';
+import { extractMdxComponents, validateMdxDocument, mdxToPlainText, mdxReadingStats, mdxOutline } from '../dist/index.js';
 
 test('document helpers: extract, validate, plain text (publish + chatbot chain)', () => {
   const doc = '# Hi\n\n<Callout type="tip" title="Tip">\nRead **this**.\n</Callout>\n\n<Quiz question="Pick?" options="a|b" answer="b" />\n\n```mdx\n<Evil />\n```\nInline `<Badge label="x" />` example.\n';
@@ -276,4 +276,15 @@ test('mdxReadingStats: words/minutes/components/headings, junk-safe', () => {
   assert.ok(s.words >= 202 && s.readingMinutes === 2, JSON.stringify(s));
   assert.deepEqual(mdxReadingStats(null), { words: 0, characters: 0, readingMinutes: 0, components: 0, headings: 0 });
   assert.equal(mdxReadingStats('hello world').readingMinutes, 1);
+});
+
+test('mdxOutline: levels/slugs/dedupe, fences+frontmatter excluded, junk-safe', () => {
+  const doc = '---\ntitle: x\n---\n# Intro\n\n## **Setup** [Guide](https://e.com)\n\n```\n# not a heading\n```\n# Intro\n';
+  assert.deepEqual(mdxOutline(doc), [
+    { level: 1, text: 'Intro', slug: 'intro' },
+    { level: 2, text: 'Setup Guide', slug: 'setup-guide' },
+    { level: 1, text: 'Intro', slug: 'intro-1' },
+  ]);
+  assert.deepEqual(mdxOutline(null), []);
+  assert.deepEqual(mdxOutline('no headings'), []);
 });
