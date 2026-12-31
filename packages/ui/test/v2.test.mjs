@@ -373,3 +373,10 @@ test('round 26: 12 gk-theme accent classes', () => {
   const css = read('v2/components.css');
   assert.equal((css.match(/\.gk-theme-(mint|ocean|violet|rose|amber|lime|teal|indigo|peach|sky|grape|mono) \{/g) || []).length, 12);
 });
+
+test('round 27: font/cursor/motion utilities', () => {
+  const css = read('v2/components.css');
+  for (const cls of ['gk-font-serif','gk-font-mono','gk-font-rounded','gk-cursor-crosshair','gk-motion-crazy','gk-motion-off'])
+    assert.ok(css.includes('.' + cls), cls);
+  assert.match(css, /update: slow/);
+});

@@ -208,3 +208,17 @@ export async function linkProvider(client: SupabaseClient, provider: AuthProvide
   assertOAuthArgs(provider, options);
   return started(client, provider, options, await client.auth.linkIdentity({ provider, options: oauthOptions(options) }));
 }
+
+/** Ft: ONE login SSO everywhere — same Google/GitHub account links all
+ * apps; anyone can sign in, guest/local work stays available. Copy is
+ * shared so every sign-in surface says the same thing, no Admin words. */
+export const ssoCopy = Object.freeze({
+  title: 'One login everywhere ✦',
+  subtitle: 'Anyone can sign in — same Google/GitHub account links all your apps.',
+  linked: 'One account, linked everywhere ✦',
+  guest: 'Guest mode works too; sign in to keep your work everywhere.',
+});
+export const ssoPreferenceKeys = Object.freeze({
+  notifications: 'notifications', colour: 'colour', language: 'lang',
+  font: 'font', cursor: 'cursor', motion: 'motion', offlineMessage: 'offline_msg',
+});

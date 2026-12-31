@@ -19,7 +19,7 @@ export type LiveAppId = keyof typeof appLiveUrls;
 /** Human name per app — one spelling for hub tiles, cross-links, footers. */
 export const appDisplayNames: Readonly<Record<AppId, string>> = Object.freeze({
   hub: 'G Mobilize',
-  admin: 'Super Admin',
+  admin: 'Studio ✦',
   portfolio: 'Best Portfolio',
   gspace: 'GSpace',
   studio: 'InkForge',

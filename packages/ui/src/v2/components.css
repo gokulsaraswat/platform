@@ -565,3 +565,22 @@
 .gk-theme-sky { --gk-color-accent: #7dd3fc; }
 .gk-theme-grape { --gk-color-accent: #e879f9; }
 .gk-theme-mono { --gk-color-accent: #e5e7eb; }
+
+/* Round 27: font/cursor/transition utilities, speed balanced. */
+.gk-font-sans { font-family: var(--gk-font-sans); }
+.gk-font-serif { font-family: Georgia, 'Times New Roman', serif; }
+.gk-font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.gk-font-rounded { font-family: ui-rounded, 'SF Pro Rounded', system-ui, sans-serif; }
+.gk-cursor-text { cursor: text; }
+.gk-cursor-crosshair { cursor: crosshair; }
+.gk-motion-off *, .gk-motion-off *::before, .gk-motion-off *::after {
+  animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+.gk-motion-crazy > * { transition: transform 320ms cubic-bezier(.34,1.56,.64,1); }
+.gk-motion-crazy > *:active { transform: scale(0.94) rotate(-1deg); }
+@media (update: slow) {
+  .gk-motion-crazy > * { transition: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gk-motion-crazy > * { transition: none; }
+  .gk-motion-crazy > *:active { transform: none; }
+}

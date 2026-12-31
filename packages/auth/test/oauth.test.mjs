@@ -2,6 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   AUTH_PROVIDERS,
+  ssoCopy,
+  ssoPreferenceKeys,
   isAuthProviderId,
   signInWithProvider,
   linkProvider,
@@ -346,4 +348,12 @@ test('round 17: bare-# redirect rejected, invisible identity dropped, %40 email 
   }).client);
   assert.deepEqual(rows.map((r) => r.provider), ['github']);
   assert.equal(rows[0].email, null);
+});
+
+test('round 27: one login SSO copy, no Admin words, preference keys', () => {
+  assert.match(ssoCopy.title, /One login everywhere/);
+  assert.match(ssoCopy.subtitle, /Anyone can sign in/);
+  assert.doesNotMatch(JSON.stringify(ssoCopy), /admin/i);
+  assert.equal(ssoPreferenceKeys.motion, 'motion');
+  assert.ok(Object.isFrozen(ssoCopy));
 });
