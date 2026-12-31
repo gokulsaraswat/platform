@@ -393,3 +393,13 @@ test('round 29: dock hidden state + topbar actions one line', () => {
     assert.ok(css.includes(k), k);
   assert.match(css, /prefers-reduced-motion: reduce\) \{[^}]*\.gk-dock \{ transition: none/);
 });
+
+test('round 30: topbar/tabs/field/card/table responsive shrink+scroll', () => {
+  const css = read('v2/components.css');
+  for (const k of ['.gk-topbar > * { min-inline-size: 0; }', '.gk-tab { flex: 0 0 auto; }',
+    '.gk-field { grid-template-columns: minmax(0, 1fr); }', '.gk-card__footer { flex-wrap: wrap; }',
+    '.gk-table td { overflow-wrap: anywhere; }'])
+    assert.ok(css.includes(k), k);
+  const v1 = read('styles.css');
+  assert.match(v1, /\.gk-footer__brand, \.gk-footer__column \{ min-inline-size: 0; \}/);
+});

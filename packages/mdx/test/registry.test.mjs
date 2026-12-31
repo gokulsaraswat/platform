@@ -347,3 +347,10 @@ test('round 29: mdxDocMode override wins, mdxModeFileName swaps extension only',
   assert.equal(m.mdxModeFileName('my post.md', 'mdx'), 'my post.mdx');
   assert.equal(m.mdxModeFileName('', 'md'), 'untitled.md');
 });
+
+test('round 30: Spotify artist + embed URLs validate (music parity)', () => {
+  assert.deepEqual(validateMdxProps('Spotify', { url: 'https://open.spotify.com/artist/4uLU6hMCjMI75M1A2tKUQC' }), []);
+  assert.deepEqual(validateMdxProps('Spotify', { url: 'https://open.spotify.com/embed/track/4uLU6hMCjMI75M1A2tKUQC' }), []);
+  assert.deepEqual(validateMdxProps('Spotify', { url: 'https://open.spotify.com/intl-hi/artist/4uLU6hMCjMI75M1A2tKUQC' }), []);
+  assert.match(validateMdxProps('Spotify', { url: 'https://open.spotify.com/user/4uLU6hMCjMI75M1A2tKUQC' })[0], /artist/);
+});

@@ -192,3 +192,8 @@
   .gk-footer__socials, .gk-footer__legal, .gk-footer__column { display: none !important; }
   .gk-legal__placeholder { border-style: solid; }
 }
+
+/* Round 30: footer brand/columns shrink on tiny phones instead of
+   forcing their flex-basis past the viewport. */
+.gk-footer__brand, .gk-footer__column { min-inline-size: 0; }
+.gk-footer__bottom > * { min-inline-size: 0; overflow-wrap: anywhere; }

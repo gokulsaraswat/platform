@@ -31,7 +31,7 @@ const p = (name: string, description: string, extra: Partial<MdxPropSpec> = {}):
 export const mdxComponents: readonly MdxComponentSpec[] = [
   { name: 'Callout', label: 'Callout', description: 'Note / tip / warning box', snippet: '<Callout type="tip" title="Tip">\nWrite the callout text here.\n</Callout>', props: [p('type', 'Tone', { values: ['note', 'tip', 'important', 'warning', 'caution'] }), p('title', 'Heading')], children: 'markdown', chatbotHint: 'Highlighted note box.' },
   { name: 'YouTube', label: 'YouTube', description: 'Video embed card', snippet: '<YouTube id="dQw4w9WgXcQ" title="Video title" />', props: [p('id', 'YouTube video id', { required: true }), p('title', 'Caption')], children: 'none', embedType: 'youtube', chatbotHint: 'Embedded YouTube video.' },
-  { name: 'Spotify', label: 'Spotify', description: 'Track / album / playlist card', snippet: '<Spotify url="https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC" title="Track title" />', props: [p('url', 'open.spotify.com URL', { required: true }), p('title', 'Caption')], children: 'none', embedType: 'spotify', chatbotHint: 'Embedded Spotify audio.' },
+  { name: 'Spotify', label: 'Spotify', description: 'Track / album / playlist / artist card', snippet: '<Spotify url="https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC" title="Track title" />', props: [p('url', 'open.spotify.com URL', { required: true }), p('title', 'Caption')], children: 'none', embedType: 'spotify', chatbotHint: 'Embedded Spotify audio.' },
   { name: 'Tweet', label: 'Tweet / X', description: 'Post embed card', snippet: '<Tweet url="https://x.com/user/status/1234567890" />', props: [p('url', 'x.com status URL', { required: true })], children: 'none', embedType: 'tweet', chatbotHint: 'Embedded X post.' },
   { name: 'CodePen', label: 'CodePen', description: 'Pen embed card', snippet: '<CodePen url="https://codepen.io/user/pen/AbCdEf" title="Pen title" />', props: [p('url', 'codepen.io pen URL', { required: true }), p('title', 'Caption')], children: 'none', embedType: 'codepen', chatbotHint: 'Embedded CodePen demo.' },
   { name: 'Mermaid', label: 'Mermaid', description: 'Diagram source card', snippet: '<Mermaid title="Flow">\ngraph TD\n  A[Start] --> B[Done]\n</Mermaid>', props: [p('title', 'Caption')], children: 'lines', chatbotHint: 'Mermaid diagram; children are diagram source.' },
@@ -291,8 +291,8 @@ export function validateMdxProps(name: string, props: Record<string, unknown>): 
   // and then silently drop to a placeholder/link-less card in one of them.
   const parsed = (key: string): URL | null => { try { return new URL(str(key)); } catch { return null; } };
   const url = parsed('url');
-  if (name === 'Spotify' && str('url') && !(url?.hostname === 'open.spotify.com' && /^\/(intl-[a-z]{2}(-[a-z]{2})?\/)?(track|album|playlist|episode|show)\/[A-Za-z0-9]{1,64}\/?$/.test(url.pathname)))
-    errors.push('<Spotify> prop "url" must be an open.spotify.com track/album/playlist/episode/show URL');
+  if (name === 'Spotify' && str('url') && !(url?.hostname === 'open.spotify.com' && /^\/(intl-[a-z]{2}(-[a-z]{2})?\/)?(embed\/)?(track|album|playlist|episode|show|artist)\/[A-Za-z0-9]{1,64}\/?$/.test(url.pathname)))
+    errors.push('<Spotify> prop "url" must be an open.spotify.com track/album/playlist/episode/show/artist URL');
   if (name === 'Tweet' && str('url') && !(['x.com', 'twitter.com'].includes(url?.hostname ?? '') && /^\/[\w]{1,15}\/status\/\d{1,25}\/?$/.test(url?.pathname ?? '')))
     errors.push('<Tweet> prop "url" must be an x.com status URL');
   if (name === 'CodePen' && str('url') && !(url?.hostname === 'codepen.io' && /^\/[\w-]{1,64}\/pen\/[\w-]{1,64}\/?$/.test(url.pathname)))

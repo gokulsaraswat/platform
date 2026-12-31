@@ -102,3 +102,6 @@ Master status of all repos: platform/docs/WORKLOG.md. Update this file after eve
 - 2027-01-01 round 26: mdx mdxLanguages (8) + mdxColourThemes (12) + mdxBlogFrontmatter (InkForge→admin blog sync contract); ui .gk-theme-* 12 accent classes. Build+lint clean, tests 168/168. Release publish still pending.
 - 2027-01-01 round 27: auth ssoCopy/ssoPreferenceKeys (one login everywhere, anyone, linked), config admin display name Studio ✦, ui font/cursor/motion utilities, docs/FT-DECISIONS.md (self-asked Q&A implemented). Build+lint clean, tests 170/170. Release publish still pending.
 - 2027-01-01 round 28: ui v2 dock/scroll-row responsive human-eye (safe-area inline, floating dock viewport cap, label ellipsis, overscroll contain, coarse-only landscape compact) + test. Release publish still pending.
+
+- 2027-01-01 round 29: mdx mdxDocMode/mdxModeFileName + ui .gk-dock--hidden/.gk-topbar-actions.
+- 2027-01-01 round 30 five-app next pass: ui topbar children shrink, tabs scroll not crush, field grid minmax, card footer wraps, table cells wrap, tiny-phone dialog/state padding, footer shrink; mdx Spotify artist+embed validate. Build+lint clean, tests 175/175. Release publish still pending.

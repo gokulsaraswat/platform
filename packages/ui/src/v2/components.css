@@ -625,3 +625,26 @@
 .gk-topbar-actions::-webkit-scrollbar { display: none; }
 .gk-topbar-actions > * { flex: 0 0 auto; }
 @media print { .gk-topbar-actions { display: none !important; } }
+
+/* Round 30 human-eye: topbar/tabs/field/card/table responsive.
+   Topbar children could not shrink (brand + actions overflowed a
+   360px phone), tabs crushed their labels instead of scrolling,
+   a field grid column sized to the input's intrinsic width, card
+   footer buttons overflowed tiny screens, and a long unbroken URL
+   in a table cell stretched the whole table. */
+.gk-topbar > * { min-inline-size: 0; }
+.gk-topbar-actions { flex: 1 1 auto; }
+.gk-tabs { overscroll-behavior-x: contain; scroll-padding-inline: var(--gk-space-2); scrollbar-width: none; }
+.gk-tabs::-webkit-scrollbar { display: none; }
+.gk-tab { flex: 0 0 auto; }
+.gk-field { grid-template-columns: minmax(0, 1fr); }
+.gk-input, .gk-select, .gk-textarea { min-inline-size: 0; }
+.gk-card__footer { flex-wrap: wrap; }
+.gk-card__footer > * { min-inline-size: 0; }
+.gk-table td { overflow-wrap: anywhere; }
+.gk-navlink { overflow-wrap: anywhere; }
+@media (max-width: 30rem) {
+  .gk-dialog__header, .gk-dialog__body, .gk-dialog__footer { padding-inline: var(--gk-space-4); }
+  .gk-state { padding-inline: var(--gk-space-4); }
+}
+@media print { .gk-tabs { overflow: visible; flex-wrap: wrap; } }
