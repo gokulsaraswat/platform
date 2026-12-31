@@ -4,7 +4,7 @@
     {
       "name": "ui-preview",
       "runtimeExecutable": "python3",
-      "runtimeArgs": ["-m", "http.server", "4173", "--bind", "127.0.0.1", "--directory", "/private/var/folders/31/hbrv7xq97_5fdb43717hnd4mc61g3c/T/tmp.2t9tA8Ea0Z"],
+      "runtimeArgs": ["-m", "http.server", "4173", "--bind", "127.0.0.1", "--directory", "packages/ui/preview"],
       "port": 4173
     }
   ]

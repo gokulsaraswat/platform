@@ -1,12 +1,12 @@
 # Architecture: platform
 
-Only what exists. Updated: 2026-10-31.
+Only what exists. Updated: 2026-12-31.
 
 ```
 platform/                 npm workspace root (private, not published)
 ├── docs/                 MASTER docs for all repos (WORKLOG, CONTRACTS, REPO-KIT, PROMPTS)
 ├── packages/             build order: config -> auth -> ui (root workspaces list)
-│   ├── config/           @gokulsaraswat/config: appIds, roles, UserRole, AccessRequest, hub config.json zod schema
+│   ├── config/           @gokulsaraswat/config: appIds, roles, UserRole, AccessRequest, hub config.json + portfolio data zod schemas
 │   ├── auth/             @gokulsaraswat/auth (peer supabase-js): roles.ts hasRole/isSuperAdmin, client.ts getUserRoles,
 │   │                     providers.ts OAuth sign-in/link, identities.ts list/unlink, access.ts request_access/ensureAppAccess
 │   └── ui/               @gokulsaraswat/ui
@@ -34,7 +34,7 @@ platform/                 npm workspace root (private, not published)
 │                         release.yml: on main, lint + test, `changeset publish` to GitHub Packages, push tags
 │                         install-smoke.yml: after Release, installs the published ui into a scratch consumer, renders Footer, type-checks
 ├── scripts/sync-kit.sh   kit sync across sibling repos (check, --fix, --index, --push, --install-hooks); refuses Not Repository/ + PRIVATE-*.md
-└── graphify-out/         code map (graphify update .)
+└── graphify-out/         code map (graphify update .; generated, gitignored, may be absent)
 ```
 
 Consumer flow: app imports `tokens.css` (+ `tailwind.css` if Tailwind) + `styles.css` -> overrides color vars for its accent

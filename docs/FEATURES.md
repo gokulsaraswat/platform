@@ -9,7 +9,7 @@ node_modules 73 MB, dist ui 26 KB / config 18 KB / auth 6 KB.
 |---|---|
 | npm workspace (config -> auth -> ui build order) | `npm ci && npm run build` exits 0 |
 | Lint all packages (ESLint 10 + typescript-eslint) | `npm run lint` exits 0, no problems |
-| Tests all packages (node:test, run after build) | `npm test`: 17 pass, 0 fail |
+| Tests all packages (node:test, run after build) | `npm test`: 47 pass (config 9, auth 16, ui 22), 0 fail |
 | Changesets versioning (`npm run changeset`, `version-packages`) | `npx changeset status` runs without error |
 
 ## @gokulsaraswat/config (consumers: admin, gokulmobilize)
@@ -19,8 +19,9 @@ node_modules 73 MB, dist ui 26 KB / config 18 KB / auth 6 KB.
 | `accessRequestStatuses`, `AccessRequest` (0.2.0) | `hub.test.mjs`; used by auth `requestAppAccess` |
 | `roles`, `Role`, `ALL_APPS`, `UserRole` | used by auth; admin `src/lib/session.ts` type-checks |
 | `tileModes`, `hubConfigSchema`, `parseHubConfig`, `HubConfig`, `HubTile` (config.json v1) | `hub.test.mjs` (valid, duplicate id, bad href) |
+| Portfolio data schemas (`portfolioSettingSchemas`, `parsePortfolioSetting`, slug/seo/socials/comment/contact schemas; on main, unreleased) | `portfolio.test.mjs` |
 
-## @gokulsaraswat/auth (consumer: admin)
+## @gokulsaraswat/auth (consumers: admin, gokulmobilize)
 | Export | Verify |
 |---|---|
 | `hasRole(rows, app, min)`, `isSuperAdmin(rows)` | `roles.test.mjs` |

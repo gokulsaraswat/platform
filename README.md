@@ -4,13 +4,13 @@ Shared packages and MASTER docs for the gokulsaraswat multi-repo platform
 (admin, gokulmobilize, bestportofolio, Progress/GSpace, later Markdown-studio and checkers-gym-management).
 
 ## Status
-`@gokulsaraswat/ui` 0.1.0: tokens + React Footer/LegalPage, published to GitHub Packages.
+`@gokulsaraswat/ui`, `@gokulsaraswat/config` and `@gokulsaraswat/auth` 0.2.0, published to GitHub Packages (ui adds design system v2 at `@gokulsaraswat/ui/v2`). Config portfolio data schemas are on `main`, not yet released.
 Live status: [WORKLOG.md](WORKLOG.md). All repos: [docs/WORKLOG.md](docs/WORKLOG.md).
 
 ## Layout
-- `packages/config`: `@gokulsaraswat/config` (app ids, roles, hub `config.json` schema).
+- `packages/config`: `@gokulsaraswat/config` (app ids, roles, hub `config.json` schema, portfolio data schemas).
 - `packages/auth`: `@gokulsaraswat/auth` (role helpers over Supabase `user_roles`).
-- `packages/ui`: `@gokulsaraswat/ui` (`tokens.css`, `tailwind.css`, `styles.css`, `Footer`, `LegalPage`). Planned: `mdx`. API: [docs/CONTRACTS.md](docs/CONTRACTS.md).
+- `packages/ui`: `@gokulsaraswat/ui` (`tokens.css`, `tailwind.css`, `styles.css`, `Footer`, `LegalPage`; v2 design system at `./v2`). Planned: `mdx`. API: [docs/CONTRACTS.md](docs/CONTRACTS.md).
 - `docs/`: master docs: [WORKLOG](docs/WORKLOG.md), [CONTRACTS](docs/CONTRACTS.md), [ARCHITECTURE](docs/ARCHITECTURE.md), [REPO-KIT](docs/REPO-KIT.md), [PROMPTS](docs/PROMPTS.md).
 - `.changeset/`: versioning (Changesets).
 

@@ -3,7 +3,7 @@
 You are acting as a Principal Software Engineer and Enterprise Architect. You must enforce strict HLD/LLD structures, SOLID design principles, and absolute token efficiency.
 
 ## 📦 This Repo: platform
-- Shared packages (`@gokulsaraswat/ui`, `@gokulsaraswat/mdx`, `@gokulsaraswat/auth`, `@gokulsaraswat/config`) in an npm workspace under `packages/`, plus the MASTER docs in `docs/` for all repos.
+- Shared packages (`@gokulsaraswat/ui`, `@gokulsaraswat/auth`, `@gokulsaraswat/config`; `@gokulsaraswat/mdx` planned, not built) in an npm workspace under `packages/`, plus the MASTER docs in `docs/` for all repos.
 - Tokens ship as plain CSS variables (framework-neutral, usable by Astro/vanilla JS); components ship as React.
 - Versioning: Changesets. Registry: GitHub Packages (`npm.pkg.github.com`), published only by CI on `main`.
 - Session start: read `AGENTS.md`, `WORKLOG.md`, `.claude-session.json`, `docs/CONTRACTS.md`, `docs/WORKLOG.md` (master).

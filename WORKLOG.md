@@ -4,7 +4,7 @@ Master status of all repos: platform/docs/WORKLOG.md. Update this file after eve
 
 ## Current state (2026-11-25)
 - Repo kit in place; npm workspace root + Changesets (`.changeset/config.json`, baseBranch main, access restricted).
-- `packages/ui` (`@gokulsaraswat/ui` 0.1.0, published): `tokens.css`, `tailwind.css`, `styles.css`, React `Footer` + `LegalPage`; version 0.1.0 (published by Release workflow).
+- `packages/ui` (`@gokulsaraswat/ui` 0.2.0, published): `tokens.css`, `tailwind.css`, `styles.css`, React `Footer` + `LegalPage`, design system v2 at `./v2`.
 - Verified: build (tsc) ok, lint clean, `npm test` 10/10; Tailwind 4.3.3 compiles the tokens; footer checked in browser (light/dark, desktop/mobile).
 - CI: `.github/workflows/ci.yml`, green on main. Release: `.github/workflows/release.yml` publishes unpublished versions on main.
 - `packages/config` + `packages/auth` 0.2.0 (shared sign-in + access requests; published by Release workflow; CHANGELOGs).
@@ -54,7 +54,7 @@ Master status of all repos: platform/docs/WORKLOG.md. Update this file after eve
 - `documents` stays named `documents` (+ `app` column) and `match_documents` keeps its call body; executable by service_role only.
 
 ## In progress / next
-- Next (Step 1b): portfolio zod schemas/types in `@gokulsaraswat/config` from the CONTRACTS "Portfolio data" section (no release without Gokul's OK); then `@gokulsaraswat/mdx` v0. Admin step turns the contract into SQL + tests.
+- Next: release decision for the config portfolio schemas (changeset + minor bump, needs Gokul's OK); then `@gokulsaraswat/mdx` v0. Admin step turns the contract into SQL + tests.
 - Next: mdx when Calculator/WebWindow specs exist; owner: GitHub settings (step 6). graphify hook now installed. Full list: `.claude-session.json` sprint.todo_next.
 
 ## Blockers / requests to other repos
@@ -67,3 +67,4 @@ Master status of all repos: platform/docs/WORKLOG.md. Update this file after eve
 
 - 2026-11-26 Upgrade program: status of all 7 repos and how to resume is in platform/docs/UPGRADE-PROGRAM.md (read it first).
 - 2026-11-26 Portfolio logic step 1 (PLT-F-004): `@gokulsaraswat/config` gets zod schemas for the portfolio contract (`packages/config/src/portfolio.ts`, exported from the index; additive, no auth code touched). Build ok, eslint clean, tests 9/9 (6 new). NOT released and no changeset yet: add the minor changeset when Gokul OKs the release.
+- 2026-12-31 Cleanup audit (main, no package export/version change): removed empty `packages/.gitkeep`; removed `docs/project/prompts/{REPO-KIT,PLANNING-CHAT-PROMPT}.md` (byte-identical to the `docs/` masters) and `docs/project/prompts/PROMPTS.md` (older strict subset of `docs/PROMPTS.md`), zero path references across platform/bestportofolio/admin/gokulmobilize; `COLLABORATOR-DESIGN-CHAT-PROMPT.md` kept (unique). Removed unused `@types/react-dom` devDependency from `packages/ui` (no TS file imports react-dom; tests are .mjs) with matching `package-lock.json` entries. Fixed `.claude/launch.json` preview directory (dead machine temp path -> `packages/ui/preview`). Stale-doc fixes: README/CONTEXT/ARCHITECTURE/FEATURES/WORKLOG current-state (0.2.0, v2, portfolio schemas unreleased, 47 tests). Not removed (needs owner decision): WORKLOG-PROJECT.md + docs/project/WORKLOG-ROOT.md vs master docs/WORKLOG.md (each holds a few unique 2026-11-24 lines; CLAUDE.md still instructs updating WORKLOG-PROJECT.md).

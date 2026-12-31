@@ -39,9 +39,9 @@ Separate repos/apps behind ONE shared backend, login, admin and UI kit, later jo
 - Do not undo Gokul's in-progress or uncommitted work without asking.
 
 ## This repo: platform
-Source of truth for contracts and shared packages. Built: ui, config, auth 0.1.0. Not built: `mdx` (needs Calculator/WebWindow specs). Pending: update CONTRACTS with requests collected in other repos' WORKLOGs; GitHub settings (Gokul).
+Source of truth for contracts and shared packages. Built: ui, config, auth 0.2.0 (config portfolio schemas on main, unreleased). Not built: `mdx` (needs Calculator/WebWindow specs). Pending: update CONTRACTS with requests collected in other repos' WORKLOGs; GitHub settings (Gokul).
 
-(Status as of 2026-11-24; `WORKLOG.md` is more current.)
+(Status as of 2026-12-31; `WORKLOG.md` is more current.)
 
 ## STANDING RULES (from Gokul, apply in every session)
 1. **Push after every change.** After any change in this repo, commit and push to GitHub (`git add`, commit, `git push origin HEAD`; pull --rebase first if behind; never force-push, never skip hooks, never commit secrets). Do not leave uncommitted or unpushed work at the end of a turn.
