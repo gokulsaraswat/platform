@@ -1,14 +1,14 @@
 # CONTRACTS (master)
 
-What platform exposes and what other repos expect. Update when an interface changes. Updated: 2026-11-25.
+What platform exposes and what other repos expect. Update when an interface changes. Updated: 2026-12-31.
 
 ## Packages
 | Package | Version | Status | Exposes |
 |---|---|---|---|
 | `@gokulsaraswat/ui` | 0.2.0 | published by Release workflow | `.` (React), `./tokens.css`, `./tailwind.css`, `./styles.css`; since 0.2.0 `./v2`, `./v2/tokens.css`, `./v2/components.css`, `./v2/tailwind.css` (see below) |
-| `@gokulsaraswat/mdx` | 0.1.0 (changeset pending release) | Release workflow | Allowlisted MDX registry: 17 components, prop specs, snippets, embed mapping, chatbot hints, `validateMdxProps`. InkForge mirrors it in `js/inkforge.js` |
-| `@gokulsaraswat/auth` | 0.2.0 | published by Release workflow | roles (`hasRole`, `isSuperAdmin`, `getUserRoles`); since 0.2.0 sign-in, identity linking and access requests (see below) |
-| `@gokulsaraswat/config` | 0.2.0 | published by Release workflow | app ids, roles, `UserRole`, hub `config.json` schema; since 0.2.0 app id `converter`, `AccessRequest` |
+| `@gokulsaraswat/mdx` | 0.1.0 | published by Release workflow | Allowlisted MDX registry: 17 components, prop specs, snippets, embed mapping, chatbot hints, `validateMdxProps`. InkForge mirrors it in `js/inkforge.js` |
+| `@gokulsaraswat/auth` | 0.2.1 | published by Release workflow | roles (`hasRole`, `isSuperAdmin`, `getUserRoles`); since 0.2.0 sign-in, identity linking and access requests (see below) |
+| `@gokulsaraswat/config` | 0.3.0 | published by Release workflow | app ids, roles, `UserRole`, hub `config.json` schema; since 0.2.0 app id `converter`, `AccessRequest`; since 0.3.0 portfolio data schemas, `appLiveUrls` |
 
 Registry: GitHub Packages (`https://npm.pkg.github.com`). Scope must match the GitHub owner, hence `@gokulsaraswat`.
 Installing requires a token with `read:packages`, even for public packages. Consumer `.npmrc`:
@@ -56,6 +56,10 @@ Full brief with every value: `docs/DESIGN-BRIEF.md`. Source: `packages/ui/src/v2
 Breaking change = renaming/removing a `--gk-*` variable, a `gk-` class or a v2 export. Adding is minor.
 
 All packages are ESM-only (`import`; no `require`). Verified for TS `moduleResolution` `nodenext` and `bundler` (Next/Vite).
+
+## `@gokulsaraswat/mdx` (since 0.1.0)
+Allowlisted MDX component registry — single contract for InkForge palette -> MDX document -> Best Portfolio rendering -> Super Admin review -> chatbot. Exports `mdxComponents` (17: Callout, YouTube, Spotify, Tweet, CodePen, Mermaid, Image, Table, Calendar, Chart, Quiz, Calculator, Accordion, Steps, Badge, Progress, Timeline), `mdxComponentNames`, `getMdxComponent`, `isAllowlistedMdxComponent`, `validateMdxProps`, types `MdxComponentSpec`/`MdxPropSpec`. Each spec: snippet, string-only prop specs (required/enum), children kind, optional `embedType`, `chatbotHint`. Renderers render only registry names with string props; unknown JSX and expression props never execute. InkForge (static, no build) mirrors the registry in `js/inkforge.js` — keep both in sync.
+Known divergence (2026-12-31): Best Portfolio `src/lib/mdx.ts` currently renders a different 8-name subset (Callout, Chart, Code, Video, DataTable, Quiz, Timeline, Calendar) with JSON-literal props, and does not yet depend on this package. Unifying portfolio onto this registry (name mapping Video->YouTube, DataTable->Table, plus the 9 missing components) is the remaining editor->portfolio chain step; until then InkForge exports using YouTube/Spotify/Tweet/CodePen/Mermaid/Image/Table/Calculator/Accordion/Steps/Badge/Progress render as plain markdown children in portfolio.
 
 ## `@gokulsaraswat/config`
 | Export | Value / shape |

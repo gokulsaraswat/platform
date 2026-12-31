@@ -1,5 +1,12 @@
 # @gokulsaraswat/auth
 
+## 0.2.1
+
+### Patch Changes
+
+- Updated dependencies [19a9b76]
+  - @gokulsaraswat/config@0.3.0
+
 ## 0.2.0
 
 ### Minor Changes

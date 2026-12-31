@@ -4,16 +4,31 @@
   "description": "Allowlisted MDX component registry shared by InkForge editor, Best Portfolio rendering, Super Admin and chatbot",
   "license": "UNLICENSED",
   "type": "module",
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
   "sideEffects": false,
-  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "lint": "eslint src",
     "pretest": "npm run build",
     "test": "node --test"
   },
-  "repository": { "type": "git", "url": "git+https://github.com/gokulsaraswat/platform.git", "directory": "packages/mdx" },
-  "publishConfig": { "registry": "https://npm.pkg.github.com" },
-  "devDependencies": { "typescript": "~6.0.3" }
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gokulsaraswat/platform.git",
+    "directory": "packages/mdx"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "devDependencies": {
+    "typescript": "~6.0.3"
+  }
 }

@@ -4,7 +4,7 @@ Shared packages and MASTER docs for the gokulsaraswat multi-repo platform
 (admin, gokulmobilize, bestportofolio, Progress/GSpace, later Markdown-studio and checkers-gym-management).
 
 ## Status
-`@gokulsaraswat/ui`, `@gokulsaraswat/config` and `@gokulsaraswat/auth` 0.2.0, published to GitHub Packages (ui adds design system v2 at `@gokulsaraswat/ui/v2`). Config portfolio data schemas are on `main`, not yet released.
+`@gokulsaraswat/ui` 0.2.0, `@gokulsaraswat/config` 0.3.0 (portfolio data schemas + `appLiveUrls`), `@gokulsaraswat/auth` 0.2.1 and `@gokulsaraswat/mdx` 0.1.0 (17-component MDX registry), published to GitHub Packages by the Release workflow on push to `main` (ui adds design system v2 at `@gokulsaraswat/ui/v2`).
 Live status: [WORKLOG.md](WORKLOG.md). All repos: [docs/WORKLOG.md](docs/WORKLOG.md).
 
 ## Layout

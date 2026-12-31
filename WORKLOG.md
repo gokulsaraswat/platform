@@ -2,6 +2,9 @@
 
 Master status of all repos: platform/docs/WORKLOG.md. Update this file after every step.
 
+## Current state (2026-12-31)
+- RELEASE (versioned locally, pushed to main; Release workflow publishes): `@gokulsaraswat/mdx` 0.1.0 NEW (17-component allowlisted registry), `@gokulsaraswat/config` 0.3.0 (portfolio schemas + `appLiveUrls`), `@gokulsaraswat/auth` 0.2.1 (config ^0.3.0). Root cause publish was stuck: `package-lock.json` lacked the mdx workspace, so CI/Release `npm ci` failed before publish; lock regenerated. Verified locally: build+lint clean, tests config 10 + auth 16 + ui 22 + mdx 3 = 51/51. install-smoke now also installs/checks mdx. Consumers still to bump: admin/gokulmobilize/GSpace config ^0.2.0 -> ^0.3.0 (needs registry token to update locks), portfolio add `@gokulsaraswat/mdx` + unify renderer names (see CONTRACTS mdx section).
+
 ## Current state (2026-11-25)
 - Repo kit in place; npm workspace root + Changesets (`.changeset/config.json`, baseBranch main, access restricted).
 - `packages/ui` (`@gokulsaraswat/ui` 0.2.0, published): `tokens.css`, `tailwind.css`, `styles.css`, React `Footer` + `LegalPage`, design system v2 at `./v2`.
