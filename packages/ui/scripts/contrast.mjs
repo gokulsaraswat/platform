@@ -21,7 +21,14 @@ export const pairs = [
   ['success', 'surface', 4.5], ['success', 'success-subtle', 4.5],
   ['warning', 'surface', 4.5], ['warning', 'warning-subtle', 4.5],
   ['info', 'surface', 4.5], ['info', 'info-subtle', 4.5],
-  ['border-strong', 'surface', 3], ['border-strong', 'bg', 3], ['focus', 'bg', 3], ['focus', 'surface', 3],
+  ['border-strong', 'surface', 3], ['border-strong', 'bg', 3], ['border-strong', 'sunken', 3],
+  ['focus', 'bg', 3], ['focus', 'surface', 3], ['focus', 'sunken', 3],
+  // Field errors sit on the page bg; selected table rows / nav put text
+  // on accent-subtle; sidenav groups and placeholders use text-subtle.
+  ['danger', 'bg', 4.5], ['text', 'accent-subtle', 4.5], ['text-subtle', 'sunken', 4.5],
+  // Alert body text sits on the tone-subtle background, not surface.
+  ['text', 'danger-subtle', 4.5], ['text', 'warning-subtle', 4.5],
+  ['text', 'success-subtle', 4.5], ['text', 'info-subtle', 4.5],
 ];
 
 export function audit(flavors) {
@@ -37,7 +44,7 @@ export function audit(flavors) {
   return rows;
 }
 
-if (import.meta.url === `file://${process.argv[1].replace(/\\/g, '/')}` || process.argv[1]?.endsWith('contrast.mjs')) {
+if (process.argv[1] && (import.meta.url === `file://${process.argv[1].replace(/\\/g, '/')}` || process.argv[1].endsWith('contrast.mjs'))) {
   const { readFileSync } = await import('node:fs');
   const src = JSON.parse(readFileSync(new URL('../src/v2/flavors.json', import.meta.url), 'utf8'));
   const rows = audit(src.flavors);

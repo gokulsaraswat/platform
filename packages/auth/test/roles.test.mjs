@@ -46,3 +46,38 @@ test('getUserRoles throws Supabase errors', async () => {
   const error = new Error('permission denied');
   await assert.rejects(getUserRoles(fakeClient({ data: null, error }, []), u), error);
 });
+
+test('unknown role strings never pass a check', () => {
+  const bogus = [{ user_id: u, app: 'gspace', role: 'owner' }];
+  assert.equal(hasRole(bogus, 'gspace', 'member'), false);
+  assert.equal(hasRole(bogus, 'gspace', 'admin'), false);
+});
+
+test('malformed role rows and unknown checks grant nothing', async () => {
+  const { isValidUserRole } = await import('../dist/index.js');
+  const perAppSuper = [{ user_id: u, app: 'gspace', role: 'super_admin' }];
+  const globalAdmin = [{ user_id: u, app: '*', role: 'admin' }];
+  const unknownApp = [{ user_id: u, app: 'evil', role: 'admin' }];
+  for (const rows of [perAppSuper, globalAdmin, unknownApp]) {
+    assert.equal(isSuperAdmin(rows), false);
+    assert.equal(hasRole(rows, 'gspace', 'member'), false);
+    assert.equal(isValidUserRole(rows[0]), false);
+  }
+  assert.equal(hasRole(gymMember, 'gym', 'owner'), false);
+  assert.equal(hasRole(superAdmin, 'evil', 'member'), false);
+  assert.equal(isValidUserRole(superAdmin[0]), true);
+  assert.equal(isValidUserRole(gspaceAdmin[0]), true);
+  // getUserRoles drops malformed rows and rows for another user.
+  const calls = [];
+  const rows = await getUserRoles(
+    fakeClient({ data: [...gspaceAdmin, ...perAppSuper, { user_id: 'other', app: 'gym', role: 'admin' }, null, 'junk'], error: null }, calls),
+    u,
+  );
+  assert.deepEqual(rows, gspaceAdmin);
+});
+
+test('non-array role data fails closed instead of throwing', async () => {
+  assert.equal(hasRole(null, 'hub', 'member'), false);
+  assert.equal(isSuperAdmin(undefined), false);
+  assert.deepEqual(await getUserRoles(fakeClient({ data: {}, error: null }, []), u), []);
+});

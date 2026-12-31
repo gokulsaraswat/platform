@@ -1,6 +1,6 @@
 import type { AppId } from './apps.js';
 
-export const accessRequestStatuses = ['pending', 'approved', 'denied'] as const;
+export const accessRequestStatuses = Object.freeze(['pending', 'approved', 'denied'] as const);
 
 export type AccessRequestStatus = (typeof accessRequestStatuses)[number];
 

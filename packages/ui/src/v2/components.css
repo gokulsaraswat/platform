@@ -4,6 +4,15 @@
  * (:disabled, aria-busy, aria-invalid, aria-selected, aria-current, [open]) so markup stays the API.
  */
 
+/* Framework-neutral: do not rely on a consumer reset (Tailwind preflight)
+   for border-box, or width:100% fields/dialogs overflow by their padding. */
+.gk-app, .gk-btn, .gk-field, .gk-input, .gk-select, .gk-textarea, .gk-check,
+.gk-switch, .gk-card, .gk-badge, .gk-alert, .gk-table-wrap, .gk-table,
+.gk-tabs, .gk-tab, .gk-topbar, .gk-sidenav, .gk-navlink, .gk-dialog,
+.gk-toast-region, .gk-toast, .gk-skeleton, .gk-state, .gk-kbd, .gk-skip-link {
+  box-sizing: border-box;
+}
+
 .gk-app {
   background: var(--gk-color-bg);
   color: var(--gk-color-text);
@@ -63,7 +72,9 @@
   font: inherit;
   font-weight: var(--gk-weight-medium);
   line-height: 1;
-  white-space: nowrap;
+  max-inline-size: 100%;
+  text-align: center;
+  overflow-wrap: anywhere;
   text-decoration: none;
   cursor: pointer;
   user-select: none;
@@ -99,12 +110,16 @@
 .gk-btn--sm { min-block-size: calc(var(--gk-control-h) - 0.5rem); padding-inline: var(--gk-space-3); font-size: var(--gk-text-sm); }
 .gk-btn--lg { min-block-size: calc(var(--gk-control-h) + 0.5rem); padding-inline: var(--gk-space-6); font-size: var(--gk-text-lg); }
 .gk-btn--icon { padding-inline: 0; inline-size: var(--gk-control-h); }
+.gk-btn--sm.gk-btn--icon { inline-size: calc(var(--gk-control-h) - 0.5rem); }
+.gk-btn--lg.gk-btn--icon { inline-size: calc(var(--gk-control-h) + 0.5rem); }
 
 /* Fields */
 .gk-field { display: grid; gap: var(--gk-space-1); }
+/* margin: 0 — no consumer reset is assumed, and UA <p> margins would
+   double the grid gap around hint/error/alert titles. */
 .gk-label { font-size: var(--gk-text-sm); font-weight: var(--gk-weight-medium); color: var(--gk-color-text); }
-.gk-hint { font-size: var(--gk-text-sm); color: var(--gk-color-text-muted); }
-.gk-field-error { font-size: var(--gk-text-sm); color: var(--gk-color-danger); }
+.gk-hint { margin: 0; font-size: var(--gk-text-sm); color: var(--gk-color-text-muted); }
+.gk-field-error { margin: 0; font-size: var(--gk-text-sm); color: var(--gk-color-danger); }
 
 .gk-input,
 .gk-select,
@@ -142,7 +157,7 @@
   min-block-size: 1.5rem;
   cursor: pointer;
 }
-.gk-check input { inline-size: 1.125rem; block-size: 1.125rem; margin: 0; accent-color: var(--gk-color-accent); cursor: inherit; }
+.gk-check input { flex: none; inline-size: 1.125rem; block-size: 1.125rem; margin: 0; accent-color: var(--gk-color-accent); cursor: inherit; }
 .gk-check input:focus-visible { outline: 2px solid var(--gk-color-focus); outline-offset: 2px; }
 .gk-check:has(input:disabled) { opacity: 0.55; cursor: not-allowed; }
 
@@ -178,6 +193,7 @@
 
 /* Surfaces */
 .gk-card {
+  overflow-wrap: anywhere;
   border: 1px solid var(--gk-color-border);
   border-radius: var(--gk-radius-lg);
   background: var(--gk-color-surface);
@@ -208,7 +224,8 @@
   font-size: var(--gk-text-xs);
   font-weight: var(--gk-weight-medium);
   line-height: 1.5;
-  white-space: nowrap;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
 }
 .gk-badge--accent { --_bg: var(--gk-color-accent-subtle); --_fg: var(--gk-color-on-accent-subtle); }
 .gk-badge--success { --_bg: var(--gk-color-success-subtle); --_fg: var(--gk-color-success); }
@@ -217,6 +234,7 @@
 .gk-badge--info { --_bg: var(--gk-color-info-subtle); --_fg: var(--gk-color-info); }
 
 .gk-alert {
+  overflow-wrap: anywhere;
   --_bg: var(--gk-color-info-subtle);
   --_fg: var(--gk-color-info);
   display: grid;
@@ -227,7 +245,7 @@
   background: var(--_bg);
   color: var(--gk-color-text);
 }
-.gk-alert__title { color: var(--_fg); font-weight: var(--gk-weight-strong); }
+.gk-alert__title { margin: 0; color: var(--_fg); font-weight: var(--gk-weight-strong); }
 .gk-alert--success { --_bg: var(--gk-color-success-subtle); --_fg: var(--gk-color-success); }
 .gk-alert--warning { --_bg: var(--gk-color-warning-subtle); --_fg: var(--gk-color-warning); }
 .gk-alert--danger { --_bg: var(--gk-color-danger-subtle); --_fg: var(--gk-color-danger); }
@@ -300,7 +318,8 @@
   align-items: center;
   gap: var(--gk-space-4);
   min-block-size: 3.5rem;
-  padding-inline: var(--gk-space-4);
+  padding-inline-start: max(var(--gk-space-4), env(safe-area-inset-left, 0px));
+  padding-inline-end: max(var(--gk-space-4), env(safe-area-inset-right, 0px));
   padding-block-start: env(safe-area-inset-top, 0);
   border-block-end: 1px solid var(--gk-color-border);
   background: var(--gk-color-surface);
@@ -324,8 +343,12 @@
 
 /* Dialog: native <dialog class="gk-dialog"> opened with showModal() */
 .gk-dialog {
-  inline-size: min(32rem, calc(100vw - 2rem));
-  max-block-size: calc(100dvh - 2rem);
+  inline-size: min(32rem, calc(100dvw - 2rem - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px))); /* dvw: vw counts the scrollbar */
+  max-block-size: calc(100dvh - 2rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  /* Long content scrolls inside the dialog instead of spilling past
+     its border (max-block-size alone does not clip or scroll). */
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 0;
   border: 1px solid var(--gk-color-border);
   border-radius: var(--gk-radius-xl);
@@ -337,21 +360,31 @@
 .gk-dialog::backdrop { background: var(--gk-color-overlay); }
 .gk-dialog[open]::backdrop { animation: gk-fade var(--gk-dur-spatial) var(--gk-ease-enter); }
 .gk-dialog__header { padding: var(--gk-space-5) var(--gk-space-6) var(--gk-space-2); }
-.gk-dialog__title { margin: 0; font-family: var(--gk-font-display); font-size: var(--gk-text-xl); font-weight: var(--gk-weight-display); letter-spacing: var(--gk-tracking-display); }
-.gk-dialog__body { padding: var(--gk-space-2) var(--gk-space-6) var(--gk-space-4); }
+.gk-dialog__title { margin: 0; overflow-wrap: anywhere; font-family: var(--gk-font-display); font-size: var(--gk-text-xl); font-weight: var(--gk-weight-display); letter-spacing: var(--gk-tracking-display); }
+.gk-dialog__body { overflow-wrap: anywhere; padding: var(--gk-space-2) var(--gk-space-6) var(--gk-space-4); }
 .gk-dialog__footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--gk-space-2); padding: var(--gk-space-4) var(--gk-space-6) var(--gk-space-5); }
 
 /* Toast */
 .gk-toast-region {
   position: fixed;
   inset-block-end: max(var(--gk-space-4), env(safe-area-inset-bottom, 0));
-  inset-inline-end: var(--gk-space-4);
+  inset-inline-end: max(var(--gk-space-4), env(safe-area-inset-right, 0px), env(safe-area-inset-left, 0px));
   z-index: var(--gk-z-toast);
   display: grid;
   gap: var(--gk-space-2);
-  inline-size: min(24rem, calc(100vw - 2rem));
+  inline-size: min(24rem, calc(100dvw - 2rem - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
+  /* A long queue grows past the top of the viewport (fixed, bottom-anchored)
+     and the oldest toasts become unreachable; scroll inside the region. */
+  max-block-size: calc(100dvh - 2rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* The fixed region (incl. gaps) must not block clicks on the page
+     beneath; only the toasts themselves are interactive. */
+  pointer-events: none;
 }
 .gk-toast {
+  pointer-events: auto;
+  overflow-wrap: anywhere;
   --_fg: var(--gk-color-accent);
   display: flex;
   align-items: start;
@@ -395,8 +428,8 @@
   text-align: center;
 }
 .gk-state__icon { color: var(--gk-color-text-subtle); font-size: 2rem; line-height: 1; }
-.gk-state__title { margin: 0; font-family: var(--gk-font-display); font-size: var(--gk-text-lg); font-weight: var(--gk-weight-strong); }
-.gk-state__body { margin: 0; max-inline-size: 40ch; color: var(--gk-color-text-muted); }
+.gk-state__title { margin: 0; overflow-wrap: anywhere; font-family: var(--gk-font-display); font-size: var(--gk-text-lg); font-weight: var(--gk-weight-strong); }
+.gk-state__body { margin: 0; overflow-wrap: anywhere; max-inline-size: 40ch; color: var(--gk-color-text-muted); }
 .gk-state__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--gk-space-2); margin-block-start: var(--gk-space-2); }
 .gk-state--error .gk-state__icon { color: var(--gk-color-danger); }
 
@@ -423,7 +456,11 @@
   .gk-select,
   .gk-navlink,
   .gk-tab { min-block-size: var(--gk-touch-min); }
-  .gk-btn--icon { inline-size: var(--gk-touch-min); }
+  /* 16px minimum stops iOS Safari auto-zooming on field focus. */
+  .gk-input,
+  .gk-select,
+  .gk-textarea { font-size: max(1rem, var(--gk-text-base)); }
+  .gk-btn--icon, .gk-btn--sm.gk-btn--icon { inline-size: var(--gk-touch-min); }
   .gk-check { min-block-size: var(--gk-touch-min); }
 }
 
@@ -433,7 +470,42 @@
 @keyframes gk-spin { to { transform: rotate(360deg); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .gk-skeleton,
+  .gk-btn, .gk-input, .gk-select, .gk-textarea, .gk-switch, .gk-switch::before,
+  .gk-card--interactive, .gk-tab::after, .gk-navlink { transition: none; }
+  .gk-btn:active, .gk-card--interactive:active { transform: none; }
+  .gk-dialog[open], .gk-dialog[open]::backdrop, .gk-toast, .gk-skeleton { animation: none; }
   .gk-spinner { animation-duration: 2.4s; }
-  .gk-skeleton { animation: none; }
 }
+
+@media (forced-colors: active) {
+  .gk-btn, .gk-input, .gk-select, .gk-textarea, .gk-card, .gk-badge,
+  .gk-alert, .gk-dialog, .gk-toast, .gk-table-wrap { border: 1px solid CanvasText; }
+  .gk-tab[aria-selected='true']::after { background: Highlight; }
+  .gk-switch { border-color: CanvasText; }
+  .gk-switch::before { background: CanvasText; }
+  .gk-switch:checked { background: Highlight; }
+  .gk-switch:checked::before { background: HighlightText; }
+  .gk-spinner { border-color: CanvasText; border-inline-end-color: transparent; }
+  .gk-skeleton { border: 1px solid CanvasText; }
+  /* Background-only state cues are stripped in forced-colors mode. */
+  .gk-navlink[aria-current='page'] { background: Highlight; color: HighlightText; }
+  .gk-table tbody tr[aria-selected='true'] { background: Highlight; color: HighlightText; }
+  .gk-mark { background: Highlight; color: HighlightText; }
+  .gk-badge, .gk-alert, .gk-toast { border-inline-start: 3px solid CanvasText; }
+}
+
+@media print {
+  /* Transient chrome never belongs on paper. */
+  .gk-toast-region, .gk-dialog, .gk-topbar, .gk-skeleton, .gk-spinner { display: none !important; }
+  .gk-card, .gk-alert, .gk-toast { box-shadow: none; }
+}
+
+/* Skip link: off-screen until keyboard focus, then a floating pill. */
+.gk-skip-link { position: fixed; inset-block-start: max(0.75rem, env(safe-area-inset-top)); inset-inline-start: 0.75rem; z-index: 100;
+  display: inline-flex; align-items: center; min-block-size: var(--gk-touch-min); padding-inline: 1rem; border-radius: 999px;
+  background: var(--gk-color-surface); color: var(--gk-color-text); font-weight: var(--gk-weight-strong); text-decoration: none;
+  box-shadow: var(--gk-shadow-3); transform: translateY(-300%); }
+.gk-skip-link:focus-visible { transform: none; outline: 2px solid var(--gk-color-focus); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) { .gk-skip-link { transition: transform 150ms ease; } }
+@media (forced-colors: active) { .gk-skip-link { border: 1px solid CanvasText; } }
+@media print { .gk-skip-link { display: none !important; } }

@@ -258,6 +258,15 @@ export const flavors = {
   }
 } as const;
 
+// Shared design data: freeze deeply so one consumer cannot rewrite tokens
+// for every other consumer in the same realm.
+const deepFreeze = (value: unknown): void => {
+  if (!value || typeof value !== 'object' || Object.isFrozen(value)) return;
+  for (const child of Object.values(value)) deepFreeze(child);
+  Object.freeze(value);
+};
+deepFreeze(flavors);
+
 export type FlavorName = keyof typeof flavors;
 export type ColorToken = keyof (typeof flavors)['instrument']['light'];
-export const flavorNames = ["instrument","atelier","margin"] as const satisfies readonly FlavorName[];
+export const flavorNames = Object.freeze(["instrument","atelier","margin"] as const) satisfies readonly FlavorName[];

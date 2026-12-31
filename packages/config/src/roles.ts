@@ -1,7 +1,7 @@
 import type { AppId } from './apps.js';
 
 /** Highest first. super_admin is global; admin and member are per app. */
-export const roles = ['super_admin', 'admin', 'member'] as const;
+export const roles = Object.freeze(['super_admin', 'admin', 'member'] as const);
 
 export type Role = (typeof roles)[number];
 

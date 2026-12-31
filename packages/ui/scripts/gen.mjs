@@ -35,14 +35,24 @@ const sharedVars = [
 ];
 
 const flavorSel = (n) => (n === names[0] ? [':root', `[data-gk-flavor="${n}"]`] : [`[data-gk-flavor="${n}"]`]);
+// An explicit theme on the flavor element itself must beat a themed
+// ancestor (a light card inside a dark app, a system subtree inside a
+// .dark app on a light OS): the repeated attribute raises specificity
+// above the ancestor selectors (0,2,0) without !important.
+const selfTheme = (n, theme) => `[data-gk-flavor="${n}"][data-gk-theme="${theme}"][data-gk-theme="${theme}"]`;
+const rootTheme = (theme) => `:root[data-gk-theme="${theme}"][data-gk-theme="${theme}"]`;
 const darkSel = (n) => [
-  ...(n === names[0] ? [':root.dark', ':root[data-gk-theme="dark"]'] : []),
+  ...(n === names[0] ? [':root.dark', rootTheme('dark')] : []),
   `.dark [data-gk-flavor="${n}"]`, `[data-gk-flavor="${n}"].dark`,
-  `[data-gk-theme="dark"] [data-gk-flavor="${n}"]`, `[data-gk-flavor="${n}"][data-gk-theme="dark"]`,
+  `[data-gk-theme="dark"] [data-gk-flavor="${n}"]`, selfTheme(n, 'dark'),
+];
+const lightSel = (n) => [
+  ...(n === names[0] ? [rootTheme('light')] : []),
+  `[data-gk-theme="light"] [data-gk-flavor="${n}"]`, selfTheme(n, 'light'),
 ];
 const systemSel = (n) => [
-  ...(n === names[0] ? [':root[data-gk-theme="system"]'] : []),
-  `[data-gk-theme="system"] [data-gk-flavor="${n}"]`, `[data-gk-flavor="${n}"][data-gk-theme="system"]`,
+  ...(n === names[0] ? [rootTheme('system')] : []),
+  `[data-gk-theme="system"] [data-gk-flavor="${n}"]`, selfTheme(n, 'system'),
 ];
 
 function tokensCss() {
@@ -50,6 +60,7 @@ function tokensCss() {
  * @gokulsaraswat/ui v2 tokens. Additive: v1 tokens.css is untouched and can be loaded alongside.
  * Flavor: data-gk-flavor="${names.join('|')}" on <html> (or any subtree). No attribute = ${names[0]}.
  * Theme: light by default; dark via class "dark" (v1 convention) or data-gk-theme="dark"; data-gk-theme="system" follows the OS.
+ * An explicit data-gk-theme="light"|"system" subtree wins inside a dark ancestor (and vice versa).
  */\n`;
   out += block([':root'], decl([...sharedVars, ['--gk-shadow-k', '1']]));
   for (const n of names) {
@@ -58,6 +69,16 @@ function tokensCss() {
   }
   for (const n of names) {
     out += '\n' + block(darkSel(n), decl([['color-scheme', 'dark'], ...colorVars(flavors[n].dark), ['--gk-shadow-k', '2.5']]));
+  }
+  // Explicit light / system-on-a-light-OS must override a dark ancestor:
+  // these blocks come after dark (ancestor selectors tie and win by
+  // order; self selectors win by specificity). The system dark half is
+  // the media block below.
+  for (const n of names) {
+    out += '\n' + block(lightSel(n), decl([['color-scheme', 'light'], ...colorVars(flavors[n].light), ['--gk-shadow-k', '1']]));
+  }
+  for (const n of names) {
+    out += '\n' + block(systemSel(n), decl([['color-scheme', 'light'], ...colorVars(flavors[n].light), ['--gk-shadow-k', '1']]));
   }
   out += '\n@media (prefers-color-scheme: dark) {\n';
   for (const n of names) {
@@ -95,9 +116,18 @@ function flavorsTs() {
 /** Raw v2 values for code that cannot read CSS variables (canvas, charts, native status bars, meta theme-color). */
 export const flavors = ${JSON.stringify(data, null, 2)} as const;
 
+// Shared design data: freeze deeply so one consumer cannot rewrite tokens
+// for every other consumer in the same realm.
+const deepFreeze = (value: unknown): void => {
+  if (!value || typeof value !== 'object' || Object.isFrozen(value)) return;
+  for (const child of Object.values(value)) deepFreeze(child);
+  Object.freeze(value);
+};
+deepFreeze(flavors);
+
 export type FlavorName = keyof typeof flavors;
 export type ColorToken = keyof (typeof flavors)['${names[0]}']['light'];
-export const flavorNames = ${JSON.stringify(names)} as const satisfies readonly FlavorName[];
+export const flavorNames = Object.freeze(${JSON.stringify(names)} as const) satisfies readonly FlavorName[];
 `;
 }
 
@@ -144,7 +174,9 @@ const outputs = [
 ];
 if (existsSync(brief)) {
   const cur = norm(readFileSync(brief, 'utf8'));
-  const next = cur.replace(/<!-- RAW:START[\s\S]*?<!-- RAW:END -->/, briefBlock());
+  if (!/<!-- RAW:START[\s\S]*?<!-- RAW:END -->/.test(cur))
+    throw new Error('docs/DESIGN-BRIEF.md is missing its RAW:START/RAW:END markers; refusing to silently skip it');
+  const next = cur.replace(/<!-- RAW:START[\s\S]*?<!-- RAW:END -->/, () => briefBlock());
   outputs.push([brief, next]);
 }
 

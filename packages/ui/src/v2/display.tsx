@@ -1,5 +1,6 @@
 import type { HTMLAttributes, ReactNode } from 'react';
 import { cx } from './cx.js';
+import { isBlankText } from './aria.js';
 
 export type Tone = 'neutral' | 'accent' | 'success' | 'warning' | 'danger' | 'info';
 
@@ -16,8 +17,14 @@ export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
   tone?: Tone;
 }
 
+const TONES: readonly Tone[] = ['neutral', 'accent', 'success', 'warning', 'danger', 'info'];
+/** JS callers can pass any string: unknown tones fall back instead of
+ *  interpolating arbitrary class names into the DOM. */
+const safeTone = (tone: Tone, fallback: Tone = 'neutral'): Tone => (TONES.includes(tone) ? tone : fallback);
+
 export function Badge({ tone = 'neutral', className, ...rest }: BadgeProps) {
-  return <span {...rest} className={cx('gk-badge', tone !== 'neutral' && `gk-badge--${tone}`, className)} />;
+  const t = safeTone(tone);
+  return <span {...rest} className={cx('gk-badge', t !== 'neutral' && `gk-badge--${t}`, className)} />;
 }
 
 export interface AlertProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {
@@ -27,10 +34,13 @@ export interface AlertProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'
 
 /** danger/warning alerts announce immediately (role="alert"); others politely (role="status"). */
 export function Alert({ tone = 'info', title, className, children, ...rest }: AlertProps) {
-  const urgent = tone === 'danger' || tone === 'warning';
+  const t = (['success', 'warning', 'danger', 'info'] as const).includes(tone) ? tone : 'info';
+  const urgent = t === 'danger' || t === 'warning';
   return (
-    <div role={urgent ? 'alert' : 'status'} {...rest} className={cx('gk-alert', tone !== 'info' && `gk-alert--${tone}`, className)}>
-      {title && <p className="gk-alert__title">{title}</p>}
+    // role after {...rest}: a consumer role must not silence the live
+    // region (same rule Skeleton/Spinner already enforce).
+    <div {...rest} role={urgent ? 'alert' : 'status'} aria-live={urgent ? 'assertive' : 'polite'} className={cx('gk-alert', t !== 'info' && `gk-alert--${t}`, className)}>
+      {title != null && title !== false && title !== true && title !== '' && !(typeof title === 'string' && isBlankText(title)) && <p className="gk-alert__title">{title}</p>}
       {children}
     </div>
   );
@@ -42,10 +52,20 @@ export interface SkeletonProps extends HTMLAttributes<HTMLSpanElement> {
 }
 
 export function Skeleton({ width, height, className, style, ...rest }: SkeletonProps) {
+  // aria-hidden content must never be focusable, carry a role, or contain
+  // interactive children (JS callers can pass children through rest).
+  delete rest.tabIndex;
+  delete (rest as Record<string, unknown>).children;
+  delete (rest as Record<string, unknown>).role;
+  // aria-hidden content must not be editable or carry an accessible name.
+  delete (rest as Record<string, unknown>).contentEditable;
+  delete (rest as Record<string, unknown>)['aria-label'];
+  delete (rest as Record<string, unknown>)['aria-labelledby'];
+  delete (rest as Record<string, unknown>).dangerouslySetInnerHTML; // aria-hidden must not carry live/focusable markup
   return (
     <span
-      aria-hidden="true"
       {...rest}
+      aria-hidden="true"
       className={cx('gk-skeleton', className)}
       style={{ inlineSize: width, blockSize: height, ...style }}
     />
@@ -58,12 +78,24 @@ export interface SpinnerProps extends HTMLAttributes<HTMLSpanElement> {
 }
 
 export function Spinner({ label, className, ...rest }: SpinnerProps) {
-  return label ? (
-    <span role="status" {...rest} className={cx('gk-spinner', className)}>
-      <span className="gk-sr-only">{label}</span>
+  delete rest.tabIndex;
+  delete (rest as Record<string, unknown>).children;
+  delete (rest as Record<string, unknown>).role;
+  delete (rest as Record<string, unknown>).contentEditable;
+  delete (rest as Record<string, unknown>)['aria-label'];
+  delete (rest as Record<string, unknown>)['aria-labelledby'];
+  delete (rest as Record<string, unknown>).dangerouslySetInnerHTML;
+  // Bidi/control in a stored label would spoof the announced text; a
+  // bidi-only label is decorative, not an empty live region.
+  // eslint-disable-next-line no-control-regex
+  const clean = typeof label === 'string' ? label.replace(/[\u0000-\u001f\u007f\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '').slice(0, 200) : '';
+  const text = /[\uD800-\uDBFF]$/.test(clean) ? clean.slice(0, -1) : clean;
+  return !isBlankText(text) ? (
+    <span {...rest} role="status" aria-live="polite" className={cx('gk-spinner', className)}>
+      <span className="gk-sr-only">{text}</span>
     </span>
   ) : (
-    <span aria-hidden="true" {...rest} className={cx('gk-spinner', className)} />
+    <span {...rest} aria-hidden="true" className={cx('gk-spinner', className)} />
   );
 }
 

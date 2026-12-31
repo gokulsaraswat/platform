@@ -12,6 +12,26 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./apps": {
+      "types": "./dist/apps.d.ts",
+      "default": "./dist/apps.js"
+    },
+    "./roles": {
+      "types": "./dist/roles.d.ts",
+      "default": "./dist/roles.js"
+    },
+    "./access": {
+      "types": "./dist/access.d.ts",
+      "default": "./dist/access.js"
+    },
+    "./hub": {
+      "types": "./dist/hub.d.ts",
+      "default": "./dist/hub.js"
+    },
+    "./portfolio": {
+      "types": "./dist/portfolio.d.ts",
+      "default": "./dist/portfolio.js"
     }
   },
   "scripts": {

@@ -1,6 +1,6 @@
 {
   "name": "@gokulsaraswat/mdx",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Allowlisted MDX component registry shared by InkForge editor, Best Portfolio rendering, Super Admin and chatbot",
   "license": "UNLICENSED",
   "type": "module",

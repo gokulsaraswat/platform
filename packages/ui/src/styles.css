@@ -1,6 +1,8 @@
 /*
  * Styles for @gokulsaraswat/ui components. Requires tokens.css. All classes are gk- prefixed.
  */
+/* No consumer reset assumed (see v2/components.css). */
+.gk-footer, .gk-footer__bottom, .gk-footer__brand, .gk-footer__column, .gk-footer__copyright, .gk-footer__heading, .gk-footer__inner, .gk-footer__legal, .gk-footer__link, .gk-footer__list, .gk-footer__name, .gk-footer__social, .gk-footer__socials, .gk-footer__tagline, .gk-footer__top, .gk-legal, .gk-legal__contact, .gk-legal__placeholder, .gk-legal__title { box-sizing: border-box; }
 .gk-footer {
   margin-block-start: auto;
   border-block-start: 1px solid var(--border);
@@ -12,7 +14,7 @@
 .gk-footer__inner {
   max-inline-size: 72rem;
   margin-inline: auto;
-  padding: 2.5rem 1rem;
+  padding: 2.5rem max(1rem, env(safe-area-inset-right, 0px)) max(2.5rem, env(safe-area-inset-bottom, 0px)) max(1rem, env(safe-area-inset-left, 0px));
 }
 
 .gk-footer__top {
@@ -25,7 +27,12 @@
 }
 
 @media (min-width: 48rem) {
-  .gk-footer__inner { padding-inline: 1.5rem; }
+  /* Keep the safe-area floor: landscape phones are wider than 48rem and
+     their notch inset exceeds 1.5rem. */
+  .gk-footer__inner {
+    padding-inline-start: max(1.5rem, env(safe-area-inset-left, 0px));
+    padding-inline-end: max(1.5rem, env(safe-area-inset-right, 0px));
+  }
 }
 
 .gk-footer__brand { display: flex; flex: 2 1 18rem; flex-direction: column; gap: 0.75rem; }
@@ -33,6 +40,7 @@
 
 .gk-footer__name {
   margin: 0;
+  overflow-wrap: anywhere;
   font-size: var(--text-lg);
   line-height: var(--text-lg--line-height);
   font-weight: 700;
@@ -47,12 +55,14 @@
 
 .gk-footer__tagline {
   max-inline-size: 24rem;
+  overflow-wrap: anywhere;
   font-size: var(--text-sm);
   line-height: var(--text-sm--line-height);
 }
 
 .gk-footer__heading {
   margin: 0 0 0.5rem;
+  overflow-wrap: anywhere;
   font-size: var(--text-xs);
   line-height: var(--text-xs--line-height);
   font-weight: 600;
@@ -86,6 +96,7 @@
 
 .gk-footer__link,
 .gk-footer__social {
+  overflow-wrap: anywhere;
   display: inline-flex;
   align-items: center;
   min-block-size: 1.5rem;
@@ -124,7 +135,10 @@
 .gk-legal {
   max-inline-size: 48rem;
   margin-inline: auto;
-  padding: 5rem 1rem;
+  padding-block-start: max(5rem, env(safe-area-inset-top, 0px));
+  padding-block-end: max(5rem, env(safe-area-inset-bottom, 0px));
+  padding-inline-start: max(1rem, env(safe-area-inset-left, 0px));
+  padding-inline-end: max(1rem, env(safe-area-inset-right, 0px));
   color: var(--foreground);
   font-family: var(--font-sans);
 }
@@ -150,3 +164,31 @@
 }
 
 .gk-legal a { color: var(--primary); text-underline-offset: 2px; }
+
+@media (pointer: coarse) {
+  /* 44px touch targets (legal links were ~16px tall inline text). */
+  .gk-footer__link,
+  .gk-footer__social,
+  .gk-legal a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+  }
+  .gk-footer__social { min-inline-size: 2.75rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gk-footer__link, .gk-footer__social { transition: none; }
+}
+
+@media (forced-colors: active) {
+  .gk-footer { border-block-start: 1px solid CanvasText; }
+  .gk-footer__social { border: 1px solid CanvasText; }
+  .gk-legal__placeholder { border-color: CanvasText; }
+}
+
+@media print {
+  /* Footer navigation/socials are screen chrome; keep name + copyright. */
+  .gk-footer__socials, .gk-footer__legal, .gk-footer__column { display: none !important; }
+  .gk-legal__placeholder { border-style: solid; }
+}

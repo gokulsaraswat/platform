@@ -17,6 +17,6 @@ export {
   type SpinnerProps,
 } from './display.js';
 export { Dialog, ToastRegion, type DialogProps, type ToastItem, type ToastTone, type ToastRegionProps } from './overlay.js';
-export { Tabs, type TabItem, type TabsProps } from './navigation.js';
+export { Tabs, SkipLink, type TabItem, type TabsProps, type SkipLinkProps } from './navigation.js';
 export { tabPanelProps } from './aria.js';
 export { EmptyState, ErrorState, type StateProps } from './states.js';

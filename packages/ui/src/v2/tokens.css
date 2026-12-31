@@ -3,6 +3,7 @@
  * @gokulsaraswat/ui v2 tokens. Additive: v1 tokens.css is untouched and can be loaded alongside.
  * Flavor: data-gk-flavor="instrument|atelier|margin" on <html> (or any subtree). No attribute = instrument.
  * Theme: light by default; dark via class "dark" (v1 convention) or data-gk-theme="dark"; data-gk-theme="system" follows the OS.
+ * An explicit data-gk-theme="light"|"system" subtree wins inside a dark ancestor (and vice versa).
  */
 :root {
   --gk-space-0: 0;
@@ -214,11 +215,11 @@
 }
 
 :root.dark,
-:root[data-gk-theme="dark"],
+:root[data-gk-theme="dark"][data-gk-theme="dark"],
 .dark [data-gk-flavor="instrument"],
 [data-gk-flavor="instrument"].dark,
 [data-gk-theme="dark"] [data-gk-flavor="instrument"],
-[data-gk-flavor="instrument"][data-gk-theme="dark"] {
+[data-gk-flavor="instrument"][data-gk-theme="dark"][data-gk-theme="dark"] {
   color-scheme: dark;
   --gk-color-bg: #0F151A;
   --gk-color-surface: #161E25;
@@ -253,7 +254,7 @@
 .dark [data-gk-flavor="atelier"],
 [data-gk-flavor="atelier"].dark,
 [data-gk-theme="dark"] [data-gk-flavor="atelier"],
-[data-gk-flavor="atelier"][data-gk-theme="dark"] {
+[data-gk-flavor="atelier"][data-gk-theme="dark"][data-gk-theme="dark"] {
   color-scheme: dark;
   --gk-color-bg: #10121C;
   --gk-color-surface: #181B2A;
@@ -288,7 +289,7 @@
 .dark [data-gk-flavor="margin"],
 [data-gk-flavor="margin"].dark,
 [data-gk-theme="dark"] [data-gk-flavor="margin"],
-[data-gk-flavor="margin"][data-gk-theme="dark"] {
+[data-gk-flavor="margin"][data-gk-theme="dark"][data-gk-theme="dark"] {
   color-scheme: dark;
   --gk-color-bg: #151413;
   --gk-color-surface: #1C1B19;
@@ -320,10 +321,210 @@
   --gk-shadow-k: 2.5;
 }
 
+:root[data-gk-theme="light"][data-gk-theme="light"],
+[data-gk-theme="light"] [data-gk-flavor="instrument"],
+[data-gk-flavor="instrument"][data-gk-theme="light"][data-gk-theme="light"] {
+  color-scheme: light;
+  --gk-color-bg: #F4F6F7;
+  --gk-color-surface: #FFFFFF;
+  --gk-color-sunken: #EBEEF0;
+  --gk-color-border: #D6DCE1;
+  --gk-color-border-strong: #7E8A95;
+  --gk-color-text: #132029;
+  --gk-color-text-muted: #4D5B67;
+  --gk-color-text-subtle: #5F6C78;
+  --gk-color-accent: #0B6B62;
+  --gk-color-accent-hover: #08544D;
+  --gk-color-on-accent: #FFFFFF;
+  --gk-color-accent-subtle: #DCEFEB;
+  --gk-color-on-accent-subtle: #074841;
+  --gk-color-focus: #0B6B62;
+  --gk-color-danger: #B42318;
+  --gk-color-danger-subtle: #FCE9E7;
+  --gk-color-on-danger: #FFFFFF;
+  --gk-color-success: #16713A;
+  --gk-color-success-subtle: #E1F3E7;
+  --gk-color-warning: #8A5300;
+  --gk-color-warning-subtle: #FDF1D8;
+  --gk-color-info: #1D5BA6;
+  --gk-color-info-subtle: #E3EDF9;
+  --gk-color-highlight: #F2C94C;
+  --gk-color-on-highlight: #132029;
+  --gk-color-overlay: rgba(19, 32, 41, 0.45);
+  --gk-shadow-color: 19 32 41;
+  --gk-shadow-k: 1;
+}
+
+[data-gk-theme="light"] [data-gk-flavor="atelier"],
+[data-gk-flavor="atelier"][data-gk-theme="light"][data-gk-theme="light"] {
+  color-scheme: light;
+  --gk-color-bg: #F1F2F7;
+  --gk-color-surface: #FFFFFF;
+  --gk-color-sunken: #E6E8F0;
+  --gk-color-border: #D3D7E3;
+  --gk-color-border-strong: #7C8299;
+  --gk-color-text: #161A2E;
+  --gk-color-text-muted: #4D536B;
+  --gk-color-text-subtle: #5F6580;
+  --gk-color-accent: #2F38D8;
+  --gk-color-accent-hover: #232AB0;
+  --gk-color-on-accent: #FFFFFF;
+  --gk-color-accent-subtle: #E3E5FF;
+  --gk-color-on-accent-subtle: #20279C;
+  --gk-color-focus: #2F38D8;
+  --gk-color-danger: #BE2A2A;
+  --gk-color-danger-subtle: #FDE8E8;
+  --gk-color-on-danger: #FFFFFF;
+  --gk-color-success: #18723F;
+  --gk-color-success-subtle: #E0F4E8;
+  --gk-color-warning: #8A5200;
+  --gk-color-warning-subtle: #FFF0D1;
+  --gk-color-info: #2F38D8;
+  --gk-color-info-subtle: #E3E5FF;
+  --gk-color-highlight: #FFB627;
+  --gk-color-on-highlight: #161A2E;
+  --gk-color-overlay: rgba(22, 26, 46, 0.5);
+  --gk-shadow-color: 35 42 120;
+  --gk-shadow-k: 1;
+}
+
+[data-gk-theme="light"] [data-gk-flavor="margin"],
+[data-gk-flavor="margin"][data-gk-theme="light"][data-gk-theme="light"] {
+  color-scheme: light;
+  --gk-color-bg: #FAFAF9;
+  --gk-color-surface: #FFFFFF;
+  --gk-color-sunken: #F0F0EE;
+  --gk-color-border: #E0DFDC;
+  --gk-color-border-strong: #858079;
+  --gk-color-text: #1E1C1A;
+  --gk-color-text-muted: #55514C;
+  --gk-color-text-subtle: #68635D;
+  --gk-color-accent: #8E1E41;
+  --gk-color-accent-hover: #701733;
+  --gk-color-on-accent: #FFFFFF;
+  --gk-color-accent-subtle: #F7E7EC;
+  --gk-color-on-accent-subtle: #6A1530;
+  --gk-color-focus: #8E1E41;
+  --gk-color-danger: #B42318;
+  --gk-color-danger-subtle: #FCE9E7;
+  --gk-color-on-danger: #FFFFFF;
+  --gk-color-success: #2E6B3A;
+  --gk-color-success-subtle: #E5F1E6;
+  --gk-color-warning: #855100;
+  --gk-color-warning-subtle: #FBF0DA;
+  --gk-color-info: #2A5A8F;
+  --gk-color-info-subtle: #E6EEF7;
+  --gk-color-highlight: #F6E27A;
+  --gk-color-on-highlight: #1E1C1A;
+  --gk-color-overlay: rgba(30, 28, 26, 0.45);
+  --gk-shadow-color: 30 28 26;
+  --gk-shadow-k: 1;
+}
+
+:root[data-gk-theme="system"][data-gk-theme="system"],
+[data-gk-theme="system"] [data-gk-flavor="instrument"],
+[data-gk-flavor="instrument"][data-gk-theme="system"][data-gk-theme="system"] {
+  color-scheme: light;
+  --gk-color-bg: #F4F6F7;
+  --gk-color-surface: #FFFFFF;
+  --gk-color-sunken: #EBEEF0;
+  --gk-color-border: #D6DCE1;
+  --gk-color-border-strong: #7E8A95;
+  --gk-color-text: #132029;
+  --gk-color-text-muted: #4D5B67;
+  --gk-color-text-subtle: #5F6C78;
+  --gk-color-accent: #0B6B62;
+  --gk-color-accent-hover: #08544D;
+  --gk-color-on-accent: #FFFFFF;
+  --gk-color-accent-subtle: #DCEFEB;
+  --gk-color-on-accent-subtle: #074841;
+  --gk-color-focus: #0B6B62;
+  --gk-color-danger: #B42318;
+  --gk-color-danger-subtle: #FCE9E7;
+  --gk-color-on-danger: #FFFFFF;
+  --gk-color-success: #16713A;
+  --gk-color-success-subtle: #E1F3E7;
+  --gk-color-warning: #8A5300;
+  --gk-color-warning-subtle: #FDF1D8;
+  --gk-color-info: #1D5BA6;
+  --gk-color-info-subtle: #E3EDF9;
+  --gk-color-highlight: #F2C94C;
+  --gk-color-on-highlight: #132029;
+  --gk-color-overlay: rgba(19, 32, 41, 0.45);
+  --gk-shadow-color: 19 32 41;
+  --gk-shadow-k: 1;
+}
+
+[data-gk-theme="system"] [data-gk-flavor="atelier"],
+[data-gk-flavor="atelier"][data-gk-theme="system"][data-gk-theme="system"] {
+  color-scheme: light;
+  --gk-color-bg: #F1F2F7;
+  --gk-color-surface: #FFFFFF;
+  --gk-color-sunken: #E6E8F0;
+  --gk-color-border: #D3D7E3;
+  --gk-color-border-strong: #7C8299;
+  --gk-color-text: #161A2E;
+  --gk-color-text-muted: #4D536B;
+  --gk-color-text-subtle: #5F6580;
+  --gk-color-accent: #2F38D8;
+  --gk-color-accent-hover: #232AB0;
+  --gk-color-on-accent: #FFFFFF;
+  --gk-color-accent-subtle: #E3E5FF;
+  --gk-color-on-accent-subtle: #20279C;
+  --gk-color-focus: #2F38D8;
+  --gk-color-danger: #BE2A2A;
+  --gk-color-danger-subtle: #FDE8E8;
+  --gk-color-on-danger: #FFFFFF;
+  --gk-color-success: #18723F;
+  --gk-color-success-subtle: #E0F4E8;
+  --gk-color-warning: #8A5200;
+  --gk-color-warning-subtle: #FFF0D1;
+  --gk-color-info: #2F38D8;
+  --gk-color-info-subtle: #E3E5FF;
+  --gk-color-highlight: #FFB627;
+  --gk-color-on-highlight: #161A2E;
+  --gk-color-overlay: rgba(22, 26, 46, 0.5);
+  --gk-shadow-color: 35 42 120;
+  --gk-shadow-k: 1;
+}
+
+[data-gk-theme="system"] [data-gk-flavor="margin"],
+[data-gk-flavor="margin"][data-gk-theme="system"][data-gk-theme="system"] {
+  color-scheme: light;
+  --gk-color-bg: #FAFAF9;
+  --gk-color-surface: #FFFFFF;
+  --gk-color-sunken: #F0F0EE;
+  --gk-color-border: #E0DFDC;
+  --gk-color-border-strong: #858079;
+  --gk-color-text: #1E1C1A;
+  --gk-color-text-muted: #55514C;
+  --gk-color-text-subtle: #68635D;
+  --gk-color-accent: #8E1E41;
+  --gk-color-accent-hover: #701733;
+  --gk-color-on-accent: #FFFFFF;
+  --gk-color-accent-subtle: #F7E7EC;
+  --gk-color-on-accent-subtle: #6A1530;
+  --gk-color-focus: #8E1E41;
+  --gk-color-danger: #B42318;
+  --gk-color-danger-subtle: #FCE9E7;
+  --gk-color-on-danger: #FFFFFF;
+  --gk-color-success: #2E6B3A;
+  --gk-color-success-subtle: #E5F1E6;
+  --gk-color-warning: #855100;
+  --gk-color-warning-subtle: #FBF0DA;
+  --gk-color-info: #2A5A8F;
+  --gk-color-info-subtle: #E6EEF7;
+  --gk-color-highlight: #F6E27A;
+  --gk-color-on-highlight: #1E1C1A;
+  --gk-color-overlay: rgba(30, 28, 26, 0.45);
+  --gk-shadow-color: 30 28 26;
+  --gk-shadow-k: 1;
+}
+
 @media (prefers-color-scheme: dark) {
-  :root[data-gk-theme="system"],
+  :root[data-gk-theme="system"][data-gk-theme="system"],
   [data-gk-theme="system"] [data-gk-flavor="instrument"],
-  [data-gk-flavor="instrument"][data-gk-theme="system"] {
+  [data-gk-flavor="instrument"][data-gk-theme="system"][data-gk-theme="system"] {
     color-scheme: dark;
     --gk-color-bg: #0F151A;
     --gk-color-surface: #161E25;
@@ -355,7 +556,7 @@
     --gk-shadow-k: 2.5;
   }
   [data-gk-theme="system"] [data-gk-flavor="atelier"],
-  [data-gk-flavor="atelier"][data-gk-theme="system"] {
+  [data-gk-flavor="atelier"][data-gk-theme="system"][data-gk-theme="system"] {
     color-scheme: dark;
     --gk-color-bg: #10121C;
     --gk-color-surface: #181B2A;
@@ -387,7 +588,7 @@
     --gk-shadow-k: 2.5;
   }
   [data-gk-theme="system"] [data-gk-flavor="margin"],
-  [data-gk-flavor="margin"][data-gk-theme="system"] {
+  [data-gk-flavor="margin"][data-gk-theme="system"][data-gk-theme="system"] {
     color-scheme: dark;
     --gk-color-bg: #151413;
     --gk-color-surface: #1C1B19;

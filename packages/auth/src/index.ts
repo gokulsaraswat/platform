@@ -1,4 +1,4 @@
-export { hasRole, isSuperAdmin } from './roles.js';
+export { hasRole, isSuperAdmin, isValidUserRole } from './roles.js';
 export { getUserRoles } from './client.js';
 export {
   AUTH_PROVIDERS,

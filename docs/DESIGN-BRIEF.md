@@ -31,7 +31,9 @@ Don't: all-caps labels or eyebrows above headings, one highlighted word in a hea
 ## 3. How theming works (all stacks)
 - Flavor: `data-gk-flavor="instrument|atelier|margin"` on `<html>` (or any subtree). No attribute = instrument.
 - Theme: light by default. Dark with class `dark` (the v1 / next-themes convention) or `data-gk-theme="dark"`.
-  `data-gk-theme="system"` follows the OS. Each flavor block sets `color-scheme`, so native controls and scrollbars match.
+  `data-gk-theme="system"` follows the OS. An explicit `data-gk-theme="light"` (or `system`) subtree wins
+  inside a dark ancestor, and an explicit dark subtree wins inside a light one. Each flavor block sets
+  `color-scheme`, so native controls and scrollbars match.
 - Root element: add class `gk-app` to `<body>` for background, text color, font and base size.
 - Variables: colors `--gk-color-<token>`; type `--gk-font-{sans,display,reading,mono}`, `--gk-text-{xs,sm,base,lg,xl,2xl,3xl}`,
   `--gk-leading-{tight,snug,body}`, `--gk-weight-{regular,medium,strong,display}`, `--gk-tracking-{display,body}`;
