@@ -380,3 +380,16 @@ test('round 27: font/cursor/motion utilities', () => {
     assert.ok(css.includes('.' + cls), cls);
   assert.match(css, /update: slow/);
 });
+
+test('round 28: dock/scroll-row responsive occlusion + overflow', () => {
+  const css = read('v2/components.css');
+  for (const k of ['safe-area-inset-left', '.gk-dock--floating { max-inline-size: calc(100dvw', 'text-overflow: ellipsis', '.gk-scroll-row { overscroll-behavior-x: contain', 'max-height: 500px) and (pointer: coarse)'])
+    assert.ok(css.includes(k), k);
+});
+
+test('round 29: dock hidden state + topbar actions one line', () => {
+  const css = read('v2/components.css');
+  for (const k of ['.gk-dock--hidden', 'visibility: hidden; pointer-events: none', '.gk-topbar-actions', 'overscroll-behavior-x: contain'])
+    assert.ok(css.includes(k), k);
+  assert.match(css, /prefers-reduced-motion: reduce\) \{[^}]*\.gk-dock \{ transition: none/);
+});

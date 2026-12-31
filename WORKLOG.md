@@ -1,3 +1,4 @@
+- 2027-01-01 round 29: mdxDocMode/mdxModeFileName (MD|MDX override parity), ui .gk-dock--hidden + .gk-topbar-actions; changeset appended.
 # WORKLOG: platform
 
 Master status of all repos: platform/docs/WORKLOG.md. Update this file after every step.
@@ -100,3 +101,4 @@ Master status of all repos: platform/docs/WORKLOG.md. Update this file after eve
 - 2027-01-01 round 25: mdx Notion block helpers (mdxBlocks/Kind/Join/Move/Duplicate/Insert/Turn/Truncated, InkForge v6.1 parity) + ui .gk-dock--floating tablet pill/landscape compact.
 - 2027-01-01 round 26: mdx mdxLanguages (8) + mdxColourThemes (12) + mdxBlogFrontmatter (InkForge→admin blog sync contract); ui .gk-theme-* 12 accent classes. Build+lint clean, tests 168/168. Release publish still pending.
 - 2027-01-01 round 27: auth ssoCopy/ssoPreferenceKeys (one login everywhere, anyone, linked), config admin display name Studio ✦, ui font/cursor/motion utilities, docs/FT-DECISIONS.md (self-asked Q&A implemented). Build+lint clean, tests 170/170. Release publish still pending.
+- 2027-01-01 round 28: ui v2 dock/scroll-row responsive human-eye (safe-area inline, floating dock viewport cap, label ellipsis, overscroll contain, coarse-only landscape compact) + test. Release publish still pending.

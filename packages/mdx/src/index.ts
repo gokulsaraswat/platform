@@ -800,3 +800,20 @@ export function mdxBlogFrontmatter(input: MdxBlogInput = {}): { frontmatter: Rec
   const markdown = `---\ntitle: "${title}"\nslug: ${slug}\ntype: blog\nlang: ${lang}\ndate: ${date}\ntags: [${tags.map((t) => `"${t.replace(/"/g, '')}"`).join(', ')}]\ndraft: ${frontmatter.draft}\n---\n\n# ${title}\n\nWrite your post here…\n`;
   return { frontmatter, markdown };
 }
+
+/** Round 29: MD|MDX document mode contract (InkForge parity). An
+ * explicit user choice (`override`) always wins over content
+ * sniffing — a .md file still containing component text reads MD, so
+ * the toggle never lies or bounces back. Without an override the
+ * extension decides, then allowlisted component usage. */
+export type MdxDocMode = 'md' | 'mdx';
+export function mdxDocMode(fileName: unknown, source?: unknown, override?: unknown): MdxDocMode {
+  if (override === 'md' || override === 'mdx') return override;
+  if (/\.mdx$/i.test(String(fileName || ''))) return 'mdx';
+  return mdxComponentInventory(typeof source === 'string' ? source : '').length ? 'mdx' : 'md';
+}
+export function mdxModeFileName(fileName: unknown, mode: unknown): string {
+  const name = String(fileName || 'untitled.md').slice(0, 255);
+  const base = name.replace(/\.(md|mdx|markdown|txt)$/i, '') || 'untitled';
+  return base + (mode === 'mdx' ? '.mdx' : '.md');
+}

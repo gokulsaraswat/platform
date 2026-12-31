@@ -584,3 +584,44 @@
   .gk-motion-crazy > * { transition: none; }
   .gk-motion-crazy > *:active { transform: none; }
 }
+
+/* Round 28 responsive human-eye: dock/scroll-row occlusion + overflow.
+   Landscape notch safe-area inline, floating dock never wider than the
+   viewport, labels ellipsize instead of crushing icons, scroll rows
+   contain their overscroll, landscape compact only on coarse pointers
+   (a short laptop window keeps its labels). */
+.gk-dock { max-inline-size: 100dvw; box-sizing: border-box;
+  padding-inline-start: max(var(--gk-space-2), env(safe-area-inset-left, 0px));
+  padding-inline-end: max(var(--gk-space-2), env(safe-area-inset-right, 0px)); }
+.gk-dock > * { min-inline-size: 0; overflow: hidden; }
+.gk-dock > * > span { max-inline-size: 100%; overflow: hidden;
+  text-overflow: ellipsis; white-space: nowrap; }
+.gk-dock--floating { max-inline-size: calc(100dvw - 1rem - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
+  overflow-x: auto; scrollbar-width: none; }
+.gk-dock--floating::-webkit-scrollbar { display: none; }
+.gk-scroll-row { overscroll-behavior-x: contain; scroll-padding-inline: var(--gk-space-2); }
+.gk-table-wrap { overscroll-behavior-x: contain; max-inline-size: 100%; }
+@media (max-height: 500px) and (pointer: coarse) {
+  .gk-dock > * { min-block-size: 2.75rem; }
+  .gk-dock > * > span { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .gk-dock > * { transition: none; } }
+
+/* Round 29: dock hidden state (typing/scroll-down) + one-line topbar
+   actions. Reduced-motion hides instantly via visibility — motion
+   off must never mean the dock stays over the phone keyboard. */
+.gk-dock { visibility: visible; transition: transform 180ms ease, opacity 180ms ease, visibility 180ms; }
+.gk-dock--hidden { transform: translateY(calc(100% + env(safe-area-inset-bottom, 0px)));
+  opacity: 0; visibility: hidden; pointer-events: none; }
+.gk-dock--floating.gk-dock--hidden { transform: translate(-50%, calc(100% + 1.5rem)); }
+@media (prefers-reduced-motion: reduce) {
+  .gk-dock { transition: none; }
+  .gk-dock--hidden, .gk-dock--floating.gk-dock--hidden { transform: none; }
+  .gk-dock--floating.gk-dock--hidden { transform: translateX(-50%); }
+}
+.gk-topbar-actions { display: flex; flex-wrap: nowrap; overflow-x: auto;
+  scrollbar-width: none; min-inline-size: 0; overscroll-behavior-x: contain;
+  scroll-padding-inline: var(--gk-space-2); }
+.gk-topbar-actions::-webkit-scrollbar { display: none; }
+.gk-topbar-actions > * { flex: 0 0 auto; }
+@media print { .gk-topbar-actions { display: none !important; } }

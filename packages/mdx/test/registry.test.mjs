@@ -337,3 +337,13 @@ test('round 26: languages, 12 colour themes, blog frontmatter', async () => {
   assert.match(b.markdown, /type: blog/);
   assert.equal(m.mdxBlogFrontmatter({ lang: 'xx' }).frontmatter.lang, 'en');
 });
+
+test('round 29: mdxDocMode override wins, mdxModeFileName swaps extension only', async () => {
+  const m = await import('../dist/index.js');
+  assert.equal(m.mdxDocMode('post.md', '<Callout>hi</Callout>', 'md'), 'md');
+  assert.equal(m.mdxDocMode('post.md', '<Callout>hi</Callout>'), 'mdx');
+  assert.equal(m.mdxDocMode('post.mdx', ''), 'mdx');
+  assert.equal(m.mdxDocMode('post.md', '# hi', 'junk'), 'md');
+  assert.equal(m.mdxModeFileName('my post.md', 'mdx'), 'my post.mdx');
+  assert.equal(m.mdxModeFileName('', 'md'), 'untitled.md');
+});
