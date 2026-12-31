@@ -509,3 +509,31 @@
 @media (prefers-reduced-motion: no-preference) { .gk-skip-link { transition: transform 150ms ease; } }
 @media (forced-colors: active) { .gk-skip-link { border: 1px solid CanvasText; } }
 @media print { .gk-skip-link { display: none !important; } }
+
+/* Phone dock + one-line scroll row (round 24): content-first chrome.
+   .gk-dock = fixed bottom icon nav (safe-area, glass, active lift);
+   .gk-scroll-row = filters/chips in one swipeable line, no wrap. */
+.gk-dock { position: fixed; inset-inline: 0; bottom: 0; z-index: 45;
+  display: flex; justify-content: space-around; gap: var(--gk-space-1);
+  padding: var(--gk-space-1) var(--gk-space-2) max(var(--gk-space-1), env(safe-area-inset-bottom));
+  background: color-mix(in srgb, var(--gk-color-surface) 86%, transparent);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.gk-dock > * { display: grid; place-items: center; gap: 0.125rem;
+  min-inline-size: var(--gk-touch-min); min-block-size: var(--gk-touch-min);
+  border: 0; border-radius: 0.9rem; background: transparent; color: inherit;
+  font: inherit; font-size: 0.65rem; font-weight: 600; cursor: pointer;
+  text-decoration: none; }
+.gk-dock > [aria-current='page'] { color: var(--gk-color-accent, inherit);
+  background: color-mix(in srgb, currentColor 12%, transparent); }
+.gk-scroll-row { display: flex; flex-wrap: nowrap; overflow-x: auto;
+  gap: var(--gk-space-2); scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.gk-scroll-row::-webkit-scrollbar { display: none; }
+.gk-scroll-row > * { flex: 0 0 auto; }
+@media (prefers-reduced-motion: no-preference) {
+  .gk-dock > * { transition: transform 180ms cubic-bezier(.34,1.56,.64,1), background 180ms ease, color 180ms ease; }
+  .gk-dock > *:active { transform: scale(0.92); }
+}
+@media (prefers-reduced-transparency: reduce) { .gk-dock { background: var(--gk-color-surface); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+@media (forced-colors: active) { .gk-dock { background: Canvas; border-top: 1px solid CanvasText; }
+  .gk-dock > [aria-current='page'] { outline: 2px solid Highlight; } }
+@media print { .gk-dock { display: none !important; } }

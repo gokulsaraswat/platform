@@ -353,3 +353,11 @@ test('SkipLink: fragment-only href, junk falls back, blank label defaults', () =
   assert.match(renderToStaticMarkup(h(v2.SkipLink, { href: 'https://evil.example', label: '  ' })), /href="#main"[^>]*>Skip to content</);
   assert.match(renderToStaticMarkup(h(v2.SkipLink, { href: 'javascript:alert(1)' })), /href="#main"/);
 });
+
+test('round 24: gk-dock + gk-scroll-row phone chrome', () => {
+  const css = read('v2/components.css');
+  assert.match(css, /\.gk-dock \{[^}]*position: fixed;[^}]*safe-area-inset-bottom/);
+  assert.match(css, /\.gk-scroll-row \{[^}]*flex-wrap: nowrap; overflow-x: auto;/);
+  assert.match(css, /prefers-reduced-motion: no-preference[\s\S]*?\.gk-dock/);
+  assert.match(css, /@media print \{ \.gk-dock \{ display: none !important; \} \}/);
+});

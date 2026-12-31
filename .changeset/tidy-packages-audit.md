@@ -33,3 +33,4 @@ Round 20: mdx adds `mdxReadingStats` (words/characters/reading minutes/component
 Round 21: mdx adds `mdxOutline` (ATX headings outside fences/frontmatter, cleaned text, deduped GitHub-style slugs, junk-safe, capped; rides unpublished 0.1.1).
 Round 22: mdx adds `mdxComponentInventory`/`mdxUnusedComponentNames` (allowlisted usage counts in registry order, nested counted, code examples excluded; rides unpublished 0.1.1).
 Round 23: mdx adds `mdxLinkInventory` (markdown links+images outside fences/frontmatter, deduped by kind+URL, document order, capped; InkForge parity; rides unpublished 0.1.1).
+Round 24: ui v2 adds `.gk-dock` (phone bottom icon nav, safe-area/glass/active lift/reduced-motion/forced-colors/print) and `.gk-scroll-row` (one-line swipeable filter/chip row).
