@@ -640,3 +640,28 @@ export function mdxOutline(source: unknown): MdxOutlineEntry[] {
   }
   return out;
 }
+
+export interface MdxLinkEntry { kind: 'link' | 'image'; label: string; url: string; }
+
+/** Link inventory for editor/export sheets: markdown links and images
+ * outside fenced code and frontmatter, deduped by kind+URL keeping the
+ * first label, in document order so InkForge, platform and portfolio
+ * report identical lists. Junk input -> []. Capped at 200. */
+export function mdxLinkInventory(source: unknown): MdxLinkEntry[] {
+  if (typeof source !== 'string') return [];
+  const body = source.slice(0, 500_000).replace(/^---\n[\s\S]*?\n---\n?/, '');
+  const prose = body.replace(/^[ \t]*(`{3,}|~{3,})[^\n]*\n[\s\S]*?^[ \t]*\1[ \t]*$/gm, '');
+  const seen = new Set<string>();
+  const out: MdxLinkEntry[] = [];
+  const re = /(!?)\[([^\]]*)\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(prose)) && out.length < 200) {
+    const kind = m[1] ? 'image' : 'link';
+    const url = m[3].slice(0, 500);
+    const key = `${kind} ${url}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push({ kind, label: m[2].replace(/\s+/g, ' ').trim().slice(0, 160), url });
+  }
+  return out;
+}

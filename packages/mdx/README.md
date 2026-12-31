@@ -21,6 +21,7 @@ duplicate props and legacy aliases rejected) / `mdxToPlainText`
 (chatbot/RAG text; ids, URLs and Quiz answers dropped),
 `mdxOutline` (heading level/text/slug list for TOCs, deduped slugs),
 `mdxComponentInventory`/`mdxUnusedComponentNames` (allowlisted usage counts in registry order + unused names for palette suggestions),
+`mdxLinkInventory` (links+images outside fences/frontmatter, deduped, document order — InkForge parity),
 `mdxReadingStats` (words/characters/reading minutes/components/headings
 for editor and blog headers), and the
 `MdxComponentSpec` / `MdxPropSpec` / `MdxComponentUsage` /

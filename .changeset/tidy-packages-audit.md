@@ -32,3 +32,4 @@ Round 19: config adds `appDisplayNames`, `isAppId`/`isLiveAppId` and `siblingApp
 Round 20: mdx adds `mdxReadingStats` (words/characters/reading minutes/components/headings from plain text; Quiz answers/URLs never counted, fenced headings ignored; rides unpublished 0.1.1); ui v2 adds `SkipLink` (fragment-only href with `#main` fallback, hidden until keyboard focus, glass pill, safe-area/forced-colors/print handled).
 Round 21: mdx adds `mdxOutline` (ATX headings outside fences/frontmatter, cleaned text, deduped GitHub-style slugs, junk-safe, capped; rides unpublished 0.1.1).
 Round 22: mdx adds `mdxComponentInventory`/`mdxUnusedComponentNames` (allowlisted usage counts in registry order, nested counted, code examples excluded; rides unpublished 0.1.1).
+Round 23: mdx adds `mdxLinkInventory` (markdown links+images outside fences/frontmatter, deduped by kind+URL, document order, capped; InkForge parity; rides unpublished 0.1.1).

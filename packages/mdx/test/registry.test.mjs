@@ -244,7 +244,7 @@ test('palette search/order helpers (editor=platform=portfolio parity)', () => {
   assert.equal(orderMdxComponents().length, 18);
 });
 
-import { extractMdxComponents, validateMdxDocument, mdxToPlainText, mdxReadingStats, mdxOutline, mdxComponentInventory, mdxUnusedComponentNames } from '../dist/index.js';
+import { extractMdxComponents, validateMdxDocument, mdxToPlainText, mdxReadingStats, mdxOutline, mdxComponentInventory, mdxLinkInventory, mdxUnusedComponentNames } from '../dist/index.js';
 
 test('document helpers: extract, validate, plain text (publish + chatbot chain)', () => {
   const doc = '# Hi\n\n<Callout type="tip" title="Tip">\nRead **this**.\n</Callout>\n\n<Quiz question="Pick?" options="a|b" answer="b" />\n\n```mdx\n<Evil />\n```\nInline `<Badge label="x" />` example.\n';
@@ -299,4 +299,15 @@ test('mdxComponentInventory: registry order, nested counted, code/unknown exclud
   assert.equal(unused.length, 15);
   assert.ok(unused.includes('Tabs') && !unused.includes('Callout'));
   assert.equal(mdxUnusedComponentNames('').length, 18);
+});
+
+test('mdxLinkInventory: dedupe/order, fences+frontmatter excluded, junk-safe', () => {
+  const doc = '---\ntitle: [x](https://fm.example)\n---\n[a](https://e.com) [again](https://e.com) ![pic](i.png "t") [b](/local)\n```\n[c](https://fence.example)\n```';
+  assert.deepEqual(mdxLinkInventory(doc), [
+    { kind: 'link', label: 'a', url: 'https://e.com' },
+    { kind: 'image', label: 'pic', url: 'i.png' },
+    { kind: 'link', label: 'b', url: '/local' },
+  ]);
+  assert.deepEqual(mdxLinkInventory(null), []);
+  assert.deepEqual(mdxLinkInventory('no links'), []);
 });
