@@ -650,3 +650,11 @@
   .gk-state { padding-inline: var(--gk-space-4); }
 }
 @media print { .gk-tabs { overflow: visible; flex-wrap: wrap; } }
+
+/* Round 33: per-device hide utilities, same boundaries as
+   gkDeviceForWidth/gkMediaQuery (phone <40rem, tablet
+   40-<64rem, laptop >=64rem; range syntax so fractional widths have no 639-640 gap vs the JS contract) — apps stop hand-rolling
+   one-off max-width hides that drift from the JS contract. */
+@media (width < 40rem) { .gk-hide-phone { display: none !important; } }
+@media (40rem <= width < 64rem) { .gk-hide-tablet { display: none !important; } }
+@media (width >= 64rem) { .gk-hide-laptop { display: none !important; } }

@@ -378,3 +378,23 @@ test('round 32: language htmlLang/dir, blog junk/date/YAML, filename path strip'
   assert.equal(m.mdxModeFileName('...md', 'mdx'), 'untitled.mdx');
   assert.equal(m.mdxModeFileName(null, 'md'), 'untitled.md');
 });
+
+test('round 33: colour theme labels + lookup/cycle, language cycle subset', async () => {
+  const m = await import('../dist/index.js');
+  assert.deepEqual(m.mdxColourThemes[0], { id: 'mint', label: 'Mint', accent: '#34d399' });
+  assert.ok(m.mdxColourThemes.every((t) => t.label && Object.isFrozen(t)));
+  assert.equal(m.getMdxColourTheme('ocean').label, 'Ocean');
+  assert.equal(m.getMdxColourTheme('junk').id, 'mint');
+  assert.equal(m.getMdxColourTheme(null).id, 'mint');
+  assert.equal(m.nextMdxColourTheme('mint').id, 'ocean');
+  assert.equal(m.nextMdxColourTheme('mono').id, 'mint');
+  assert.equal(m.nextMdxColourTheme('junk').id, 'mint');
+  assert.equal(m.nextMdxLanguage('en').code, 'hi');
+  assert.equal(m.nextMdxLanguage('ar').code, 'en');
+  assert.equal(m.nextMdxLanguage('junk').code, 'en');
+  assert.equal(m.nextMdxLanguage('hi', ['en', 'hi', 'hinglish']).code, 'hinglish');
+  assert.equal(m.nextMdxLanguage('hinglish', ['en', 'hi', 'hinglish']).code, 'en');
+  assert.equal(m.nextMdxLanguage('en', ['junk', 'en', 'en']).code, 'en');
+  assert.equal(m.nextMdxLanguage('en', 'junk').code, 'hi');
+  assert.equal(m.nextMdxLanguage('en', []).code, 'hi');
+});

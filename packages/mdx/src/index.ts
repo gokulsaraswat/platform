@@ -791,11 +791,30 @@ export const mdxLanguages = Object.freeze([
  * and ar->rtl locally (and drifting). Unknown code -> English entry. */
 export const getMdxLanguage = (code: unknown) =>
   mdxLanguages.find((l) => l.code === code) ?? mdxLanguages[0];
+/** Round 33: cycle helper for the language toggle every app
+ * hand-rolled. `codes` restricts to an app's subset in its own
+ * order (GSpace en/hi/hinglish); junk/empty subset -> all 8.
+ * Unknown current -> first entry (InkForge findIndex parity). */
+export function nextMdxLanguage(code: unknown, codes?: unknown) {
+  const subset = Array.isArray(codes)
+    ? [...new Set(codes)].map((c) => mdxLanguages.find((l) => l.code === c)).filter(Boolean)
+    : [];
+  const list = subset.length ? subset : [...mdxLanguages];
+  const i = list.findIndex((l) => l!.code === code);
+  return list[(i + 1) % list.length]!;
+}
 export const mdxColourThemes = Object.freeze([
-  ['mint', '#34d399'], ['ocean', '#38bdf8'], ['violet', '#a78bfa'], ['rose', '#fb7185'],
-  ['amber', '#fbbf24'], ['lime', '#a3e635'], ['teal', '#2dd4bf'], ['indigo', '#818cf8'],
-  ['peach', '#fdba74'], ['sky', '#7dd3fc'], ['grape', '#e879f9'], ['mono', '#e5e7eb'],
-].map(([id, accent]) => Object.freeze({ id, accent })));
+  ['mint', 'Mint', '#34d399'], ['ocean', 'Ocean', '#38bdf8'], ['violet', 'Violet', '#a78bfa'], ['rose', 'Rose', '#fb7185'],
+  ['amber', 'Amber', '#fbbf24'], ['lime', 'Lime', '#a3e635'], ['teal', 'Teal', '#2dd4bf'], ['indigo', 'Indigo', '#818cf8'],
+  ['peach', 'Peach', '#fdba74'], ['sky', 'Sky', '#7dd3fc'], ['grape', 'Grape', '#e879f9'], ['mono', 'Mono', '#e5e7eb'],
+].map(([id, label, accent]) => Object.freeze({ id, label, accent })));
+/** Round 33: label rides the theme (InkForge carried it locally,
+ * platform dropped it) + lookup/cycle so toggle buttons stop
+ * re-deriving find/indexOf. Unknown id -> mint (first). */
+export const getMdxColourTheme = (id: unknown) =>
+  mdxColourThemes.find((t) => t.id === id) ?? mdxColourThemes[0];
+export const nextMdxColourTheme = (id: unknown) =>
+  mdxColourThemes[(mdxColourThemes.findIndex((t) => t.id === id) + 1) % mdxColourThemes.length];
 export interface MdxBlogInput { title?: unknown; lang?: unknown; date?: unknown; tags?: unknown; draft?: unknown; slug?: unknown; }
 export function mdxBlogFrontmatter(input: MdxBlogInput = {}): { frontmatter: Record<string, unknown>; markdown: string } {
   // Junk-safe like every other helper: null/array/primitive input from a

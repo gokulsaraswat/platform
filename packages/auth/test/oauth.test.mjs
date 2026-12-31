@@ -6,6 +6,7 @@ import {
   ssoPreferenceKeys,
   isAuthProviderId,
   signInWithProvider,
+  signInWithEmailLink,
   linkProvider,
   listIdentities,
   unlinkProvider,
@@ -356,4 +357,30 @@ test('round 27: one login SSO copy, no Admin words, preference keys', () => {
   assert.doesNotMatch(JSON.stringify(ssoCopy), /admin/i);
   assert.equal(ssoPreferenceKeys.motion, 'motion');
   assert.ok(Object.isFrozen(ssoCopy));
+});
+
+test('round 33: email magic link, anyone joins, shared redirect rules', async () => {
+  const calls = [];
+  const client = { auth: { signInWithOtp: async (args) => (calls.push(args), { data: {}, error: null }) } };
+  const out = await signInWithEmailLink(client, '  Ft@Example.com ', { redirectTo: 'https://app.test.invalid/auth/callback?next=/' });
+  assert.deepEqual(out, { email: 'Ft@Example.com' });
+  assert.deepEqual(calls, [{ email: 'Ft@Example.com', options: {
+    emailRedirectTo: 'https://app.test.invalid/auth/callback?next=/', shouldCreateUser: true } }]);
+  await signInWithEmailLink(client, 'a@test.invalid', { redirectTo: 'http://localhost:3000/cb', shouldCreateUser: false });
+  assert.equal(calls[1].options.shouldCreateUser, false);
+  for (const bad of ['nope', 'a@b', 'a b@test.invalid', 'a%40b@test.invalid', 'a,b@test.invalid',
+    '.a@test.invalid', 'a..b@test.invalid', 'a@test..invalid', 'a@-test.invalid', '', null, 42])
+    await assert.rejects(signInWithEmailLink(client, bad, { redirectTo: 'https://app.test.invalid/cb' }), /valid email/, String(bad));
+  await assert.rejects(signInWithEmailLink(client, 'a@test.invalid', { redirectTo: 'javascript:alert(1)' }), /https/);
+  await assert.rejects(signInWithEmailLink(client, 'a@test.invalid', { redirectTo: 'https://app.test.invalid/cb?code=x' }), /code\/error/);
+  await assert.rejects(signInWithEmailLink(client, 'a@test.invalid',
+    { redirectTo: 'https://app.test.invalid/cb', shouldCreateUser: 'yes' }), /boolean/);
+  const boom = new Error('rate limited');
+  await assert.rejects(signInWithEmailLink(
+    { auth: { signInWithOtp: async () => ({ data: {}, error: boom }) } },
+    'a@test.invalid', { redirectTo: 'https://app.test.invalid/cb' }), boom);
+  await assert.rejects(signInWithEmailLink({}, 'a@test.invalid',
+    { redirectTo: 'https://app.test.invalid/cb' }), /does not support/);
+  assert.match(ssoCopy.subtitle, /email/);
+  assert.equal(ssoCopy.email, 'Continue with email');
 });

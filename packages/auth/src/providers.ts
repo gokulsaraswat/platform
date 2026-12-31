@@ -79,8 +79,7 @@ const echo = (v: unknown): string =>
     // eslint-disable-next-line no-control-regex
     .map((ch) => (/[\u0000-\u001f\u007f\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/.test(ch) ? ' ' : ch)).slice(0, 64).join('');
 
-function assertOAuthArgs(provider: AuthProviderId, options: OAuthOptions): void {
-  if (!isAuthProviderId(provider)) throw new TypeError(`Unknown auth provider: ${echo(provider)}`);
+function assertRedirectTo(options: OAuthOptions): void {
   // The URL parser silently strips tabs/newlines and treats backslashes as
   // slashes, so the string Supabase receives could differ from the one
   // validated here. Reject those shapes outright (same rule as config hrefs).
@@ -107,6 +106,11 @@ function assertOAuthArgs(provider: AuthProviderId, options: OAuthOptions): void 
   if (url.hash || options.redirectTo.includes('#')) throw new TypeError('redirectTo must not contain a fragment');
   if (options.skipBrowserRedirect !== undefined && typeof options.skipBrowserRedirect !== 'boolean')
     throw new TypeError('skipBrowserRedirect must be a boolean');
+}
+
+function assertOAuthArgs(provider: AuthProviderId, options: OAuthOptions): void {
+  if (!isAuthProviderId(provider)) throw new TypeError(`Unknown auth provider: ${echo(provider)}`);
+  assertRedirectTo(options);
 }
 
 /** Only the two contract options reach Supabase: a caller object built from
@@ -210,11 +214,13 @@ export async function linkProvider(client: SupabaseClient, provider: AuthProvide
 }
 
 /** Ft: ONE login SSO everywhere — same Google/GitHub account links all
- * apps; anyone can sign in, guest/local work stays available. Copy is
+ * apps (email link joins the same account); anyone can sign in,
+ * guest/local work stays available. Copy is
  * shared so every sign-in surface says the same thing, no Admin words. */
 export const ssoCopy = Object.freeze({
   title: 'One login everywhere ✦',
-  subtitle: 'Anyone can sign in — same Google/GitHub account links all your apps.',
+  subtitle: 'Anyone can sign in — same Google, GitHub or email account links all your apps.',
+  email: 'Continue with email',
   linked: 'One account, linked everywhere ✦',
   guest: 'Guest mode works too; sign in to keep your work everywhere.',
 });
@@ -222,3 +228,51 @@ export const ssoPreferenceKeys = Object.freeze({
   notifications: 'notifications', colour: 'colour', language: 'lang',
   font: 'font', cursor: 'cursor', motion: 'motion', offlineMessage: 'offline_msg',
 });
+
+export interface EmailLinkOptions {
+  /** Absolute URL the email link returns to with `?code=` (same allowlist rule as OAuth redirectTo). */
+  redirectTo: string;
+  /** Default true: anyone with an email can join (Ft). False = existing accounts only. */
+  shouldCreateUser?: boolean;
+}
+
+/** Round 33: email magic link — admin/portfolio/mobilize each
+ * hand-rolled signInWithOtp while platform only offered OAuth,
+ * so the email path skipped the shared redirect validation.
+ * Same fail-closed rules: plausible address only (no spaces,
+ * recipient separators, encoded @/separators, bidi/control —
+ * the identity/access email rule), https redirect (loopback
+ * http dev), only contract options reach Supabase. Returns the
+ * trimmed address the link was sent to. */
+export async function signInWithEmailLink(
+  client: SupabaseClient, email: string, options: EmailLinkOptions,
+): Promise<{ email: string }> {
+  const address = typeof email === 'string' ? email.trim() : '';
+  const at = address.lastIndexOf('@');
+  const local = at > 0 ? address.slice(0, at) : '';
+  const domain = at > 0 ? address.slice(at + 1) : '';
+  const labels = domain.split('.');
+  if (address.length > 254 || at <= 0 || address.indexOf('@') !== at ||
+      local.length > 64 || local.startsWith('.') || local.endsWith('.') || local.includes('..') ||
+      labels.length < 2 || labels.some((l) => !/^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/i.test(l) || l.length > 63) ||
+      !/^[a-z]{2,}$/i.test(labels[labels.length - 1]) ||
+      // eslint-disable-next-line no-control-regex
+      /[\s<>()[\]\\,;:"]|[\u0000-\u001f\u007f\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]|%(?:40|2c|3b|26)/i.test(address))
+    throw new TypeError('email must be a valid email address');
+  assertRedirectTo(options as OAuthOptions);
+  if (options.shouldCreateUser !== undefined && typeof options.shouldCreateUser !== 'boolean')
+    throw new TypeError('shouldCreateUser must be a boolean');
+  const signInWithOtp = (client as { auth?: { signInWithOtp?: unknown } } | null)?.auth?.signInWithOtp;
+  if (typeof signInWithOtp !== 'function')
+    throw new TypeError('client does not support email sign-in');
+  const { error } = await (signInWithOtp as (args: unknown) => Promise<{ error: Error | null }>).call(
+    client.auth, {
+      email: address,
+      options: {
+        emailRedirectTo: options.redirectTo,
+        shouldCreateUser: options.shouldCreateUser ?? true,
+      },
+    });
+  if (error) throw error;
+  return { email: address };
+}

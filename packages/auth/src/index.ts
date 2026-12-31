@@ -6,6 +6,8 @@ export {
   ssoPreferenceKeys,
   isAuthProviderId,
   signInWithProvider,
+  signInWithEmailLink,
+  type EmailLinkOptions,
   linkProvider,
   type AuthProviderId,
   type OAuthOptions,

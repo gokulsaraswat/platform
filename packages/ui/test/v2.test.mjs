@@ -416,3 +416,23 @@ test('round 32: colour themes carry dark on-accent + darker hover', () => {
   assert.equal((css.match(/--gk-color-on-accent: #111827/g) || []).length, 12);
   assert.equal((css.match(/--gk-color-accent-hover: color-mix/g) || []).length, 12);
 });
+
+test('round 33: device contract phone/tablet/laptop + hide utilities', () => {
+  assert.deepEqual(v2.gkBreakpoints, { sm: 640, md: 768, lg: 1024, xl: 1280 });
+  assert.ok(Object.isFrozen(v2.gkBreakpoints));
+  assert.equal(v2.gkDeviceForWidth(360), 'phone');
+  assert.equal(v2.gkDeviceForWidth(639), 'phone');
+  assert.equal(v2.gkDeviceForWidth(640), 'tablet');
+  assert.equal(v2.gkDeviceForWidth(1023), 'tablet');
+  assert.equal(v2.gkDeviceForWidth(1024), 'laptop');
+  assert.equal(v2.gkDeviceForWidth(1440), 'laptop');
+  for (const junk of [NaN, -1, Infinity, '800', null, undefined]) assert.equal(v2.gkDeviceForWidth(junk), 'phone');
+  assert.equal(v2.gkMediaQuery('phone'), '(width < 40rem)');
+  assert.equal(v2.gkMediaQuery('tablet'), '(40rem <= width < 64rem)');
+  assert.equal(v2.gkMediaQuery('laptop'), '(width >= 64rem)');
+  assert.equal(v2.gkMediaQuery('junk'), v2.gkMediaQuery('phone'));
+  const css = readFileSync(new URL('../src/v2/components.css', import.meta.url), 'utf8');
+  for (const k of ['@media (width < 40rem) { .gk-hide-phone',
+    '@media (40rem <= width < 64rem) { .gk-hide-tablet',
+    '@media (width >= 64rem) { .gk-hide-laptop']) assert.ok(css.includes(k), k);
+});
